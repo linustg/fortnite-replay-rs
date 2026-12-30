@@ -8,8 +8,21 @@ version = "0.1.0"
 description = "Parser for Fortnite .replay files"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "Linus" }]
+keywords = ["fortnite", "replay", "parser", "unreal"]
 requires-python = ">=3.10"
-classifiers = ["Programming Language :: Rust", "Typing :: Typed"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "Topic :: Games/Entertainment",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/linustg/fortnite-replay-rs"
+Issues = "https://github.com/linustg/fortnite-replay-rs/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pyright>=1.1.390"]

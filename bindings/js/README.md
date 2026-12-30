@@ -1,6 +1,6 @@
 # fortnite-replay for JavaScript
 
-Reads Fortnite `.replay` files in Node.js and browsers: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. Comes with TypeScript definitions. A WebAssembly wrapper for the Rust library [fortnite-replay](../../README.md), which also lists the supported versions and limitations.
+Reads Fortnite `.replay` files in Node.js and browsers: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. Comes with TypeScript definitions. A WebAssembly wrapper for the Rust library [fortnite-replay](https://github.com/linustg/fortnite-replay-rs/blob/main/README.md), which also lists the supported versions and limitations.
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -134,7 +134,7 @@ npm run build
 npm test
 ```
 
-The types of `play` are generated from [schema.toml](../play/schema.toml), which also explains how to add fields. After a change, run this in the main folder and build again:
+The types of `play` are generated from [schema.toml](https://github.com/linustg/fortnite-replay-rs/blob/main/bindings/play/schema.toml), which also explains how to add fields. After a change, run this in the main folder and build again:
 
 ```bash
 cargo run --manifest-path bindings/generate/Cargo.toml

@@ -1,6 +1,6 @@
 # fortnite-replay for Python
 
-Reads Fortnite `.replay` files: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. A wrapper for the Rust library [fortnite-replay](../../README.md), which also lists the supported versions and limitations.
+Reads Fortnite `.replay` files: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. A wrapper for the Rust library [fortnite-replay](https://github.com/linustg/fortnite-replay-rs/blob/main/README.md), which also lists the supported versions and limitations.
 
 ```python
 from fortnite_replay import Replay
@@ -102,7 +102,7 @@ pytest
 
 If maturin complains about `CONDA_PREFIX`, run `conda deactivate` or `unset CONDA_PREFIX` first.
 
-The types of `play` are generated from [schema.toml](../play/schema.toml), which also explains how to add fields. After a change, run this in the main folder and build again:
+The types of `play` are generated from [schema.toml](https://github.com/linustg/fortnite-replay-rs/blob/main/bindings/play/schema.toml), which also explains how to add fields. After a change, run this in the main folder and build again:
 
 ```bash
 cargo run --manifest-path bindings/generate/Cargo.toml

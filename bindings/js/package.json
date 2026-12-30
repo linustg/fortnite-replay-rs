@@ -2,7 +2,14 @@
   "name": "fortnite-replay",
   "version": "0.1.0",
   "description": "Parser for Fortnite .replay files, for Node.js and browsers",
+  "keywords": ["fortnite", "replay", "parser", "unreal", "wasm"],
+  "author": "Linus",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linustg/fortnite-replay-rs.git",
+    "directory": "bindings/js"
+  },
   "type": "module",
   "exports": {
     ".": { "types": "./index.d.ts", "default": "./index.js" },
@@ -11,7 +18,7 @@
   "types": "./index.d.ts",
   "files": [
     "index.js", "index.d.ts", "play.js", "play.d.ts", "updates.js", "updates.d.ts", "classes.js", "classes.d.ts",
-    "types.js", "errors.js", "pkg/fortnite_replay.js", "pkg/fortnite_replay_bg.wasm"
+    "types.js", "errors.js", "NOTICE.md", "pkg/fortnite_replay.js", "pkg/fortnite_replay_bg.wasm"
   ],
   "engines": { "node": ">=20.16" },
   "scripts": {
