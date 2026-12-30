@@ -1,0 +1,20 @@
+// Generated from bindings/play/schema.toml by bindings/generate. Do not edit.
+import { defineStruct, defineType } from "./types.js";
+
+defineStruct(0, ["definition", "count", "loadedAmmo", "reserveAmmo", "level", "durability", "orderIndex", "slotNumber", "parentInventory", "wasGifted"]);
+export const PlayerState = defineType(5, "PlayerState", "object", ["uniqueId", "botId", "platformId", "partyOwnerId", "playerName", "playerId", "isBot", "isSpectator", "platform", "level", "seasonLevel", "team", "teamIndex", "squadId", "kills", "teamKills", "place", "isDowned", "finisherOrDowner", "deathCause", "deathDistance", "deathLocation", "deathTags", "heroType", "rebootCount", "rebootAvailable", "inAircraft", "thankedBusDriver", "hasFinishedLoading", "hasStartedPlaying", "isDisconnected", "isStreamerMode", "isAnonymousMode", "worldLocation"]);
+export const PlayerPawn = defineType(6, "PlayerPawn", "object", ["playerState", "movement", "viewRotation", "currentWeapon", "controller", "character", "backpack", "pickaxe", "glider", "contrail", "musicPack", "loadingScreen", "lastEmote", "bannerIcon", "bannerColor", "isCrouched", "isJumping", "isSprinting", "isSliding", "isTargeting", "isEmoting", "isSkydiving", "isParachuteOpen", "isDowned", "isDying", "inSafeZone", "inStorm", "isWeaponHolstered", "deathTags", "spawnTime", "lastTransformTime"]);
+export const Inventory = defineType(7, "Inventory", "object", ["owner", "pawn", "items", "removedItems"]);
+export const Pickup = defineType(8, "Pickup", "object", ["definition", "count", "loadedAmmo", "level", "durability", "movement", "finalLocation", "initialLocation", "restLocation", "target", "itemOwner", "droppedBy", "combineTarget", "flyTime", "isPickedUp", "isFromContainer", "tossState"]);
+export const Vehicle = defineType(9, "Vehicle", "object", ["movement", "maxFuel", "fuelPerSecondDriving", "fuelPerSecondBoosting"]);
+export const BuildingPiece = defineType(10, "BuildingPiece", "object", ["health", "maxHealth", "teamIndex", "editingPlayer", "isPlayerPlaced", "isInitiallyBuilding", "isUnderConstruction", "isDestroyed", "isInstantDeath", "isDoorOpen", "isMirrored"]);
+export const Container = defineType(11, "Container", "object", ["isSearched", "searchingPawn", "lootTier", "isDestroyed"]);
+export const SupplyDrop = defineType(12, "SupplyDrop", "object", ["landingLocation", "finalLocation", "isOpened", "isLooted", "isBalloonPopped", "isDestroyed"]);
+export const BattleBus = defineType(13, "BattleBus", "object", ["startLocation", "startRotation", "speed", "startTime", "endTime", "dropStartTime", "dropEndTime", "serverTime"]);
+export const GameState = defineType(14, "GameState", "object", ["sessionId", "matchState", "phase", "safeZonePhase", "playersLeft", "teamsLeft", "botsLeft", "teamSize", "teamCount", "winningTeam", "winningPlayer", "recorder", "storm", "aircraftStartTime", "safeZonesStartTime", "endGameStartTime", "serverTime"]);
+export const Storm = defineType(15, "Storm", "object", ["radius", "damage", "phase", "phaseCount", "previousRadius", "previousCenter", "lastRadius", "lastCenter", "nextRadius", "nextCenter", "nextNextRadius", "nextNextCenter", "shrinkStartTime", "shrinkEndTime"]);
+export const Projectile = defineType(16, "Projectile", "object", ["movement", "owner", "instigator", "teamIndex", "gravityScale", "maxSpeed", "hitLocation", "hasExploded", "isBeingKilled"]);
+export const Weapon = defineType(17, "Weapon", "object", ["definition", "owner", "instigator", "level", "ammo", "reserveAmmo", "lastFireTime", "isEquipping", "isReloading", "isCharging", "isHidden"]);
+export const DamageCue = defineType(18, "DamageCue", "call", ["hitActor", "otherHitActor", "weapon", "location", "damage", "bone", "isFatal", "isCritical", "isShield", "isShieldDestroyed", "isShieldApplied", "isBallistic", "isBeam", "isTargeting", "isOtherFatal", "isOtherCritical"]);
+export const GameplayCue = defineType(19, "GameplayCue", "call", ["cue", "effect", "level", "abilityLevel", "sourceTags", "targetTags"]);
+export const WeaponReload = defineType(20, "WeaponReload", "call", ["reloadTime", "reloadType"]);

@@ -1,0 +1,11 @@
+[package]
+name = "fortnite-replay-dump"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Prints what the Rust library reads from replays, for the tests of the wrappers"
+
+[dependencies]
+fortnite-replay = { path = "../..", features = ["serde"] }
+fortnite-replay-play = { path = "../play" }
+serde_json = "1.0.157"

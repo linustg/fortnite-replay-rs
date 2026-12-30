@@ -1,0 +1,9 @@
+[package]
+name = "fortnite-replay-generate"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Writes the types for `play` in Rust, Python and TypeScript, from bindings/play/schema.toml"
+
+[dependencies]
+toml = { version = "0.9", features = ["preserve_order"] }

@@ -1,0 +1,23 @@
+from collections.abc import Iterator
+from typing import Generic, TypeVar
+
+from ._play import Update
+from ._types import Event, Header, MatchData, ReplayInfo, Stats
+
+_T_co = TypeVar("_T_co", bound=Update, covariant=True)
+
+class ReplayError(ValueError): ...
+
+class Playback(Iterator[_T_co], Generic[_T_co]):
+    """Iterates over the updates of a replay. Reads the replay bit by bit, so stopping early saves time."""
+
+    @property
+    def stats(self) -> Stats:
+        """Counts of what was read so far. At the end this shows whether anything had to be skipped."""
+    def __iter__(self) -> Playback[_T_co]: ...
+    def __next__(self) -> _T_co: ...
+
+def parse(data: bytes | bytearray) -> tuple[ReplayInfo, Header, list[Event], bool]: ...
+def match_data(data: bytes | bytearray) -> MatchData: ...
+def play(data: bytes, types: list[int] | None) -> Playback[Update]: ...
+def update_types() -> list[type[Update]]: ...

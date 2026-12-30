@@ -1,0 +1,1843 @@
+# The updates that `play` delivers in the Python and JavaScript wrappers. After a change, run
+#
+#     cargo run --manifest-path bindings/generate/Cargo.toml
+#
+# to write the Rust tables, the Python classes and the TypeScript types again. The tests of both
+# wrappers fail if that was forgotten.
+#
+# `[[object]]`  a replicated class. Its fields are the properties of the class.
+# `[[call]]`    a function that the server called. Its fields are the arguments.
+# `[[struct]]`  an element of an array.
+#
+# The first type that fits is used, from top to bottom:
+#
+# `match`       paths of classes, with `*` for anything. Without a `/` they are compared with the
+#               last part of the path. For calls it is the name of the function.
+# `except`      the opposite of `match`.
+# `marker`      fits classes that have one of these fields, whatever their name is.
+#
+# Fields are `name = "type RawName # description"`. Several raw names are separated by `|`, for
+# fields that were renamed between versions. The wrappers use the name as it is here, except that
+# JavaScript has camel case. Types:
+#
+# `bool`        one bit
+# `int`         32 bits, signed
+# `uint`        up to 32 bits: small numbers and enums
+# `float`       32 or 64 bits
+# `string`, `name`
+# `ref`         reference to another object
+# `net_id`      online id of an account
+# `vector`      three floats, and `vector1`, `vector10` and `vector100` for vectors that are
+#               compressed with that scale
+# `rotator`
+# `movement1`, `movement10`, `movement100`   `FRepMovement` with that scale
+# `tag`, `tags` gameplay tags
+# `items:Name`  the changed elements of a fast array, as the struct `Name`
+# `removed`     ids of the elements that were removed from a fast array
+#
+# A value only counts if the type uses all of its bits. Otherwise it goes to `unknown`, together
+# with the fields that are not listed here. If a class has several fields with the same name, all
+# of them go there, as `Name#handle`.
+
+[[object]]
+name = "PlayerState"
+doc = "The part of a player that everyone knows: identity, team, kills and how they died."
+match = ["/Script/FortniteGame.FortPlayerState*Athena"]
+[object.fields]
+unique_id = "net_id UniqueId|UniqueID # Epic account id. Empty for bots."
+bot_id = "net_id BotUniqueId"
+platform_id = "net_id PlatformUniqueNetId"
+party_owner_id = "net_id PartyOwnerUniqueId"
+player_name = "string PlayerNamePrivate # Readable for bots, scrambled for players. The match data has the names of all."
+player_id = "int PlayerID|PlayerId # Number of the player on the server."
+is_bot = "bool bIsABot"
+is_spectator = "bool bOnlySpectator"
+platform = "string Platform # Code such as `WIN` or `PSN`."
+level = "int Level # Level of the account in the season."
+season_level = "int SeasonLevelUIDisplay # Level as displayed to others."
+team = "ref PlayerTeam"
+team_index = "uint TeamIndex"
+squad_id = "uint SquadId"
+kills = "int KillScore"
+team_kills = "int TeamKillScore"
+place = "int Place"
+is_downed = "bool bDBNO # Knocked down but not out."
+finisher_or_downer = "ref FinisherOrDowner # Player state of whoever eliminated or downed the player."
+death_cause = "uint DeathCause # Raw `EDeathCause`. The meaning of the values has changed between game versions."
+death_distance = "float Distance"
+death_location = "vector DeathLocation"
+death_tags = "tags DeathTags"
+hero_type = "ref HeroType # Definition of the skin."
+reboot_count = "int RebootCounter"
+reboot_available = "bool bResurrectionChipAvailable"
+in_aircraft = "bool bInAircraft # Still in the battle bus."
+thanked_bus_driver = "bool bThankedBusDriver"
+has_finished_loading = "bool bHasFinishedLoading"
+has_started_playing = "bool bHasStartedPlaying"
+is_disconnected = "bool bIsDisconnected"
+is_streamer_mode = "bool bUsingStreamerMode"
+is_anonymous_mode = "bool bUsingAnonymousMode"
+world_location = "vector WorldLocation"
+
+[[object]]
+name = "PlayerPawn"
+doc = "The body of a player in the world."
+match = ["PlayerPawn_*_C", "BP_PlayerPawn_*_C"]
+[object.fields]
+player_state = "ref PlayerState # The `PlayerState` whose `actor` has this id belongs to the same player."
+movement = "movement100 ReplicatedMovement"
+view_rotation = "rotator ReplayViewRotation"
+current_weapon = "ref CurrentWeapon # The `Weapon` in the hands."
+controller = "ref Controller"
+character = "ref Character # Definition of the skin."
+backpack = "ref Backpack"
+pickaxe = "ref Pickaxe"
+glider = "ref Glider"
+contrail = "ref SkyDiveContrail"
+music_pack = "ref MusicPack"
+loading_screen = "ref LoadingScreen"
+last_emote = "ref LastReplicatedEmoteExecuted"
+banner_icon = "string BannerIconId"
+banner_color = "string BannerColorId"
+is_crouched = "bool bIsCrouched"
+is_jumping = "bool bIsJumping"
+is_sprinting = "bool bIsTacticalSprinting"
+is_sliding = "bool bIsSliding"
+is_targeting = "bool bIsTargeting # Aiming down sights."
+is_emoting = "bool bIsPlayingEmote"
+is_skydiving = "bool bIsSkydiving"
+is_parachute_open = "bool bIsParachuteOpen"
+is_downed = "bool bIsDBNO # Knocked down but not out."
+is_dying = "bool bIsDying"
+in_safe_zone = "bool bIsInsideSafeZone"
+in_storm = "bool bIsInAnyStorm"
+is_weapon_holstered = "bool bWeaponHolstered"
+death_tags = "tags DeathTags"
+spawn_time = "float SpawnTime"
+last_transform_time = "float ReplayLastTransformUpdateTimeStamp"
+
+[[object]]
+name = "Inventory"
+doc = "What a player carries. Contains only the changes since the update before."
+match = ["/Script/FortniteGame.FortInventory", "/Script/ItemizationCoreRuntime.Inventory"]
+[object.fields]
+owner = "ref Owner # The player controller, or in newer versions the player state or another object."
+pawn = "ref ReplayPawn # The `PlayerPawn` with this inventory."
+items = "items:InventoryItem Inventory|ItemEntryData # New and changed items."
+removed_items = "removed Inventory|ItemEntryData # The `id` of every removed item."
+
+[[struct]]
+name = "InventoryItem"
+doc = "An item in an `Inventory`. `id` stays the same while the item is in there."
+[struct.fields]
+definition = "ref ItemDefinition # Name of the item, such as `WID_Assault_AutoHigh_Athena_SR_Ore_T03`."
+count = "int Count"
+loaded_ammo = "int LoadedAmmo"
+reserve_ammo = "int PhantomReserveAmmo # For weapons that do not use shared ammunition."
+level = "int Level"
+durability = "float Durability"
+order_index = "uint OrderIndex"
+slot_number = "int SlotNumber # Newer versions only. -1 if the item is not in a slot."
+parent_inventory = "ref ParentInventory|ParentObject"
+was_gifted = "bool bWasGifted"
+
+[[object]]
+name = "Pickup"
+doc = "An item that lies on the ground, or that flies there or to a player."
+match = ["/Script/FortniteGame.FortPickup", "/Script/FortniteGame.FortPickupAthena"]
+[object.fields]
+definition = "ref ItemDefinition # Name of the item."
+count = "int Count"
+loaded_ammo = "int LoadedAmmo"
+level = "int Level"
+durability = "float Durability"
+movement = "movement10 ReplicatedMovement"
+final_location = "vector10 LootFinalPosition"
+initial_location = "vector10 LootInitialPosition"
+rest_location = "vector10 FinalTossRestLocation"
+target = "ref PickupTarget # The `PlayerPawn` that picks it up."
+item_owner = "ref ItemOwner"
+dropped_by = "ref PawnWhoDroppedPickup"
+combine_target = "ref CombineTarget # Another `Pickup` that this one is added to."
+fly_time = "float FlyTime"
+is_picked_up = "bool bPickedUp"
+is_from_container = "bool bTossedFromContainer"
+toss_state = "uint TossState"
+
+[[object]]
+name = "Vehicle"
+doc = "A vehicle that players can drive."
+match = ["*Vehicle*_C"]
+except = ["*VehicleCosmetics*", "*_Vehicle_Static_C"]
+[object.fields]
+movement = "movement100 ReplicatedMovement"
+max_fuel = "float MaxFuel"
+fuel_per_second_driving = "float FuelPerSecondDriving"
+fuel_per_second_boosting = "float FuelPerSecondBoosting"
+
+[[object]]
+name = "BuildingPiece"
+doc = "A wall, floor, stair or roof that a player built. `class_name` tells the material and shape."
+match = ["PBWA_*"]
+[object.fields]
+health = "uint Health"
+max_health = "uint MaxHealth"
+team_index = "uint TeamIndex"
+editing_player = "ref EditingPlayer"
+is_player_placed = "bool bPlayerPlaced"
+is_initially_building = "bool bIsInitiallyBuilding"
+is_under_construction = "bool bUnderConstruction"
+is_destroyed = "bool bDestroyed"
+is_instant_death = "bool bInstantDeath"
+is_door_open = "bool bDoorOpen"
+is_mirrored = "bool bMirrored"
+
+[[object]]
+name = "Container"
+doc = "A chest, ammo box or safe."
+match = ["Tiered_*", "AlwaysSpawn_*Chest_C"]
+[object.fields]
+is_searched = "bool bAlreadySearched"
+searching_pawn = "ref SearchingPawn # The `PlayerPawn` that opens it."
+loot_tier = "int ReplicatedLootTier"
+is_destroyed = "bool bDestroyed"
+
+[[object]]
+name = "SupplyDrop"
+doc = "A supply drop or llama."
+match = ["*SupplyDrop*_C"]
+[object.fields]
+landing_location = "vector LandingLocation"
+final_location = "vector FinalDestination"
+is_opened = "bool Opened"
+is_looted = "bool Looted"
+is_balloon_popped = "bool BalloonPopped"
+is_destroyed = "bool bDestroyed"
+
+[[object]]
+name = "BattleBus"
+doc = "The battle bus. Times are in seconds of the server, which are not relative to the recording."
+match = ["*Aircraft_C"]
+[object.fields]
+start_location = "vector100 FlightStartLocation"
+start_rotation = "rotator FlightStartRotation"
+speed = "float FlightSpeed # Centimetres per second."
+start_time = "float FlightStartTime"
+end_time = "float FlightEndTime"
+drop_start_time = "float DropStartTime"
+drop_end_time = "float DropEndTime"
+server_time = "float ReplicatedFlightTimestamp"
+
+[[object]]
+name = "GameState"
+doc = "The state of the match."
+match = ["*GameState*_C"]
+except = ["*GameStateComponent*"]
+[object.fields]
+session_id = "string GameSessionId|GameSessionID"
+match_state = "name MatchState"
+phase = "uint GamePhase"
+safe_zone_phase = "uint SafeZonePhase"
+players_left = "int PlayersLeft"
+teams_left = "int TeamsLeft"
+bots_left = "int PlayerBotsLeft"
+team_size = "int TeamSize"
+team_count = "int TeamCount"
+winning_team = "int WinningTeam"
+winning_player = "ref WinningPlayerState"
+recorder = "ref RecorderPlayerState # The `PlayerState` of the player who recorded the replay."
+storm = "ref SafeZoneIndicator # The `Storm`."
+aircraft_start_time = "float AircraftStartTime"
+safe_zones_start_time = "float SafeZonesStartTime"
+end_game_start_time = "float EndGameStartTime"
+server_time = "float ReplicatedWorldTimeSecondsDouble|ReplicatedWorldTimeSeconds # Seconds on the clock of the server."
+
+[[object]]
+name = "Storm"
+doc = "The storm. Times are in seconds of the server, which are not relative to the recording."
+match = ["SafeZoneIndicator*_C"]
+[object.fields]
+radius = "float Radius"
+damage = "float Damage"
+phase = "int CurrentPhase"
+phase_count = "int PhaseCount"
+previous_radius = "float PreviousRadius"
+previous_center = "vector100 PreviousCenter"
+last_radius = "float LastRadius"
+last_center = "vector100 LastCenter"
+next_radius = "float NextRadius"
+next_center = "vector100 NextCenter"
+next_next_radius = "float NextNextRadius"
+next_next_center = "vector100 NextNextCenter"
+shrink_start_time = "float SafeZoneStartShrinkTime"
+shrink_end_time = "float SafeZoneFinishShrinkTime"
+
+[[object]]
+name = "Projectile"
+doc = "A rocket, grenade, thrown item or similar. Most bullets are not sent as objects."
+match = ["B_Prj_*", "Prj_*"]
+[object.fields]
+movement = "movement1 ReplicatedMovement"
+owner = "ref Owner"
+instigator = "ref Instigator # The `PlayerPawn` that fired it."
+team_index = "uint Team"
+gravity_scale = "float GravityScale"
+max_speed = "float ReplicatedMaxSpeed"
+hit_location = "vector HitLocation"
+has_exploded = "bool bHasExploded"
+is_being_killed = "bool bIsBeingKilled"
+
+[[object]]
+name = "Weapon"
+doc = "A weapon or another item in the hands of a player, such as a pickaxe or bandages."
+marker = ["WeaponData", "bIsEquippingWeapon"]
+[object.fields]
+definition = "ref WeaponData # Name of the item, such as `WID_Assault_AutoHigh_Athena_SR_Ore_T03`."
+owner = "ref Owner # The `PlayerPawn` that has it."
+instigator = "ref Instigator"
+level = "int WeaponLevel"
+ammo = "int AmmoCount # Loaded ammunition."
+reserve_ammo = "int PhantomReserveAmmo # For weapons that do not use shared ammunition."
+last_fire_time = "float LastFireTimeVerified # In seconds of the server."
+is_equipping = "bool bIsEquippingWeapon"
+is_reloading = "bool bIsReloadingWeapon"
+is_charging = "bool bIsChargingWeapon"
+is_hidden = "bool bHidden"
+
+[[call]]
+name = "DamageCue"
+doc = "Someone was hit. `actor` is the `PlayerPawn` that caused the damage."
+match = ["NetMulticast_Athena_BatchedDamageCues"]
+[call.fields]
+hit_actor = "ref HitActor # The `PlayerPawn` or object that was hit."
+other_hit_actor = "ref NonPlayerHitActor # A building or object that was hit as well."
+weapon = "ref SourceWeapon # The `Weapon`."
+location = "vector100 Location"
+damage = "float Magnitude"
+bone = "name HitBoneName"
+is_fatal = "bool bIsFatal"
+is_critical = "bool bIsCritical"
+is_shield = "bool bIsShield # The damage went to the shield."
+is_shield_destroyed = "bool bIsShieldDestroyed"
+is_shield_applied = "bool bIsShieldApplied"
+is_ballistic = "bool bIsBallistic"
+is_beam = "bool bIsBeam"
+is_targeting = "bool bFiredWhileTargeting # Aimed down sights."
+is_other_fatal = "bool NonPlayerbIsFatal # That building or object was destroyed."
+is_other_critical = "bool NonPlayerbIsCritical"
+
+[[call]]
+name = "GameplayCue"
+doc = "An effect on an actor, such as the sound and look of healing. `function_name` tells whether it starts, runs or happens once."
+match = ["NetMulticast_InvokeGameplayCue*"]
+[call.fields]
+cue = "tag GameplayCueTag"
+effect = "ref Def # Definition of the gameplay effect that caused it."
+level = "float Level"
+ability_level = "float AbilityLevel"
+source_tags = "tags AggregatedSourceTags"
+target_tags = "tags AggregatedTargetTags"
+
+[[call]]
+name = "WeaponReload"
+doc = "A `Weapon` is reloaded."
+match = ["MulticastOnReload"]
+[call.fields]
+reload_time = "float ReloadTime # Seconds."
+reload_type = "uint ReloadType"
+
+# ---- Everything else, with the names that Fortnite has for it. These are in the module `classes`.
+
+[[fortnite.object]]
+name = "AbilitySystemComponent"
+match = ["/Script/GameplayAbilities.AbilitySystemComponent"]
+fields.ref = ["AvatarActor", "OwnerActor"]
+
+[[fortnite.object]]
+name = "AbilityTask_ApplyRootMotionConstantForce"
+match = ["/Script/GameplayAbilities.AbilityTask_ApplyRootMotionConstantForce"]
+fields.float = ["Duration", "Strength", "duration"]
+fields.name = ["ForceName"]
+fields.vector = ["WorldDirection"]
+
+[[fortnite.object]]
+name = "AbilityTask_ApplyRootMotionMoveToForce"
+match = ["/Script/GameplayAbilities.AbilityTask_ApplyRootMotionMoveToForce"]
+fields.float = ["duration"]
+fields.name = ["ForceName"]
+fields.ref = ["PathOffsetCurve"]
+fields.vector = ["FinishSetVelocity", "StartLocation", "TargetLocation"]
+
+[[fortnite.object]]
+name = "BuildingFoundation3x3"
+match = ["/Script/FortniteGame.BuildingFoundation3x3"]
+fields.bool = ["bFoundationEnabled"]
+fields.ref = ["ReplicatedMIC"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "BuildingFoundation5x5"
+match = ["/Script/FortniteGame.BuildingFoundation5x5"]
+fields.bool = ["bFoundationEnabled"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "ElectroBatAttributeSet"
+match = ["/Script/ElectroBatGameplayRuntime.ElectroBatAttributeSet"]
+fields.float = ["BaseValue", "CurrentValue", "UnclampedBaseValue", "UnclampedCurrentValue"]
+
+[[fortnite.object]]
+name = "EspressoGameplayAttributeSet"
+match = ["/Script/EspressoGameplayRuntime.EspressoGameplayAttributeSet"]
+fields.float = ["BaseValue", "CurrentValue", "UnclampedBaseValue", "UnclampedCurrentValue"]
+
+[[fortnite.object]]
+name = "ExtractionAttributeSet"
+match = ["/Script/ExtractionCoreRuntime.ExtractionAttributeSet"]
+fields.float = ["BaseValue", "CurrentValue", "UnclampedBaseValue", "UnclampedCurrentValue"]
+
+[[fortnite.object]]
+name = "FortBroadcastRemoteClientInfo"
+match = ["/Script/FortniteGame.FortBroadcastRemoteClientInfo"]
+fields.bool = [
+    "bRemoteCanDBNORevive",
+    "bRemoteIsFullScreenMapActive",
+    "bRemoteIsInteracting",
+    "bRemoteIsInventoryActive",
+]
+fields.float = ["RemoteRespawnTime"]
+fields.int = ["HitCount", "RemoteBuildingClockwiseRotationCounter"]
+fields.ref = ["Owner", "ParentObject", "RemoteBuildableClass", "RemoteEditActor"]
+
+[[fortnite.object]]
+name = "FortBroadcastSpectatorInfo"
+match = ["/Script/FortniteGame.FortBroadcastSpectatorInfo"]
+fields.int = ["TotalNumPlayers", "TotalNumTeams"]
+
+[[fortnite.object]]
+name = "FortBuildingActorSet"
+match = ["/Script/FortniteGame.FortBuildingActorSet"]
+fields.bool = ["bIsClamped"]
+fields.float = ["Maximum"]
+
+[[fortnite.object]]
+name = "FortCurieComponent"
+match = ["/Script/FortniteGame.FortCurieComponent"]
+fields.float = ["LastFireFXRelatedStateTime"]
+
+[[fortnite.object]]
+name = "FortCurieGrassFireReplicator"
+match = ["/Script/FortniteGame.FortCurieGrassFireReplicator"]
+fields.vector = ["GrassGridCellSize", "GrassGridOrigin"]
+
+[[fortnite.object]]
+name = "FortHealthSet"
+match = ["/Script/FortniteGame.FortHealthSet"]
+fields.bool = ["bIsBaseClamped", "bIsClamped", "bIsCurrentClamped"]
+
+[[fortnite.object]]
+name = "FortHotfixBlockingVolume"
+match = ["/Script/FortniteGame.FortHotfixBlockingVolume"]
+fields.vector = ["ReplicatedExtent"]
+
+[[fortnite.object]]
+name = "FortItemWrapOverrideComponent"
+match = ["/Script/FortniteGame.FortItemWrapOverrideComponent"]
+fields.bool = ["bReplicates"]
+
+[[fortnite.object]]
+name = "FortMiniMapComponent_AutoPump"
+match = ["/Script/FortniteGame.FortMiniMapComponent_AutoPump"]
+fields.bool = ["bIsActive"]
+fields.float = ["CachedMapViewableDistance", "CachedMiniMapViewableDistance"]
+
+[[fortnite.object]]
+name = "FortPawnComponent_AIPatrol"
+match = ["/Script/FortniteAI.FortPawnComponent_AIPatrol"]
+fields.bool = ["bIsPatrolling"]
+
+[[fortnite.object]]
+name = "FortPlayerPetRepState"
+match = ["/Script/FortniteGame.FortPlayerPetRepState"]
+fields.float = ["GameTimeEnd"]
+fields.ref = ["AttachComponent", "AttachParent", "LookAtTarget", "Owner", "PetItemDef", "Stimuli"]
+
+[[fortnite.object]]
+name = "FortPlayspace"
+match = ["/Script/FortniteGame.FortPlayspace"]
+fields.bool = ["bIsInitialized"]
+fields.float = ["MatchStartTime"]
+
+[[fortnite.object]]
+name = "FortPoiManager"
+match = ["/Script/FortniteGame.FortPoiManager"]
+fields.int = ["GridCountX", "GridCountY", "PoiTagContainerTableSize"]
+
+[[fortnite.object]]
+name = "FortRootItemizationInventory"
+match = ["/Script/FortniteGame.FortRootItemizationInventory"]
+fields.ref = ["InventoryReplicator", "Owner", "ReplayPawn"]
+
+[[fortnite.object]]
+name = "FortSafeZoneIndicatorFuture"
+match = ["/Script/FortniteGame.FortSafeZoneIndicatorFuture"]
+fields.float = ["NextNextRadius"]
+
+[[fortnite.object]]
+name = "FortVehicleAimingWeaponComp"
+match = ["/Script/FortniteGame.FortVehicleAimingWeaponComp"]
+fields.bool = ["bWeaponEquipped"]
+
+[[fortnite.object]]
+name = "FortWorldSettings"
+match = ["/Script/FortniteGame.FortWorldSettings"]
+fields.float = ["TimeDilation", "WorldGravityZ"]
+
+[[fortnite.object]]
+name = "InventoryReplicator"
+match = ["/Script/ItemizationCoreRuntime.InventoryReplicator"]
+fields.ref = ["Owner", "RootInventory"]
+
+[[fortnite.object]]
+name = "PlayspaceManagerComponent"
+match = ["/Script/PlayspaceSystem.PlayspaceManagerComponent"]
+fields.bool = ["bIsActive"]
+fields.ref = ["RootPlayspace"]
+
+[[fortnite.object]]
+name = "WorldPartitionDestructibleHLODComponent"
+match = ["/Script/Engine.WorldPartitionDestructibleHLODComponent"]
+fields.bool = ["bVisible"]
+fields.vector = ["RelativeLocation"]
+
+[[fortnite.object]]
+name = "Athena_GamePhaseLogic_C"
+match = ["Athena_GamePhaseLogic_C"]
+fields.bool = ["bAircraftIsLocked"]
+fields.float = [
+    "AircraftStartTime",
+    "SafeZonesStartTime",
+    "ThresholdCeiling",
+    "ThresholdFloor",
+    "WarmupCountdownEndTime",
+    "WarmupCountdownStartTime",
+]
+fields.ref = ["SafeZoneIndicator"]
+
+[[fortnite.object]]
+name = "B_Athena_BuriedChest_Chest_C"
+match = ["B_Athena_BuriedChest_Chest_C"]
+fields.bool = ["bAlreadySearched", "bCanBeDamaged", "bDestroyOnPlayerBuildingPlacement"]
+fields.int = ["ReplicatedLootTier", "SearchAnimationCount", "TimesDug"]
+fields.ref = ["SearchingPawn"]
+fields.rotator = ["ChestCurrentRot"]
+fields.vector = ["ChestCurrentLoc"]
+
+[[fortnite.object]]
+name = "B_Athena_FloppingRabbit_Wire_C"
+match = ["B_Athena_FloppingRabbit_Wire_C"]
+fields.ref = ["Instigator", "Owner", "PlayerPawn", "Projectile", "Weapon"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Build_A_Brella_C"
+match = ["B_Athena_Glider_Generic_Build_A_Brella_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_C"
+match = ["B_Athena_Glider_Generic_C"]
+fields.bool = ["bHidden"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "ParachuteItemDef", "PlayerPawn"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Embers_C"
+match = ["B_Athena_Glider_Generic_Embers_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Legacy_C"
+match = ["B_Athena_Glider_Generic_Legacy_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Legacy_Umbrella_S11_C"
+match = ["B_Athena_Glider_Generic_Legacy_Umbrella_S11_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Legacy_Umbrella_Storm_C"
+match = ["B_Athena_Glider_Generic_Legacy_Umbrella_Storm_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Mainframe_C"
+match = ["B_Athena_Glider_Generic_Mainframe_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_Generic_Umbrella_C"
+match = ["B_Athena_Glider_Generic_Umbrella_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "ParachuteItemDef", "PlayerPawn"]
+
+[[fortnite.object]]
+name = "B_Athena_Glider_TowerSentinel_Female_C"
+match = ["B_Athena_Glider_TowerSentinel_Female_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_Athena_HappyGhost_Wire_C"
+match = ["B_Athena_HappyGhost_Wire_C"]
+fields.ref = ["Instigator", "Owner", "PlayerPawn", "Projectile", "Weapon"]
+fields.vector = ["HitNormal"]
+
+[[fortnite.object]]
+name = "B_Athena_Zipline_Ascender_C"
+match = ["B_Athena_Zipline_Ascender_C"]
+fields.bool = ["bDestroyed", "bInstantDeath"]
+fields.ref = ["PawnUsingHandle"]
+
+[[fortnite.object]]
+name = "B_Athena_Zipline_Ascender_Variant_Child_C"
+match = ["B_Athena_Zipline_Ascender_Variant_Child_C"]
+fields.bool = ["bDestroyed", "bInitialized", "bInstantDeath"]
+fields.ref = ["PawnUsingHandle"]
+fields.vector = ["EndPosition", "InitialSplineEndLocation", "StartPosition", "TargetSplineEndLocation"]
+
+[[fortnite.object]]
+name = "B_EmptyBaseGlider_C"
+match = ["B_EmptyBaseGlider_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "ParachuteItemDef", "PlayerPawn"]
+
+[[fortnite.object]]
+name = "B_Glider_Assassin_C"
+match = ["B_Glider_Assassin_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "ParachuteItemDef", "PlayerPawn"]
+
+[[fortnite.object]]
+name = "B_Glider_Reaper_C"
+match = ["B_Glider_Reaper_C"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "ParachuteItemDef"]
+
+[[fortnite.object]]
+name = "B_GrappleKnife_Rope_C"
+match = ["B_GrappleKnife_Rope_C"]
+fields.ref = ["Instigator", "Owner", "PlayerPawn", "Projectile", "Weapon"]
+
+[[fortnite.object]]
+name = "B_HidingProp_WilliePete_C"
+match = ["B_HidingProp_WilliePete_C"]
+fields.bool = ["bSetSpawnedWaterBody"]
+fields.uint = ["Health", "MaxHealth"]
+fields.vector = ["AdjustedLocation"]
+
+[[fortnite.object]]
+name = "B_HookshotPickupComponent_C"
+match = ["B_HookshotPickupComponent_C"]
+fields.bool = ["bPickupBounced"]
+
+[[fortnite.object]]
+name = "B_MusicPartyRadio_C"
+match = ["B_MusicPartyRadio_C"]
+fields.float = ["MediaStartTimeFromInit"]
+
+[[fortnite.object]]
+name = "B_PoolDust_ControllerComponent_C"
+match = ["B_PoolDust_ControllerComponent_C"]
+fields.bool = ["bIsSteeringAllowed"]
+
+[[fortnite.object]]
+name = "B_PoolDust_GameStateComponent_C"
+match = ["B_PoolDust_GameStateComponent_C"]
+fields.bool = ["bPoolDustEnabledThisMatch"]
+
+[[fortnite.object]]
+name = "B_Toy_Snowball_C"
+match = ["B_Toy_Snowball_C"]
+fields.bool = ["bApplyingBackspin", "bApplyingLift", "bDestroyed", "bPlayerPlaced"]
+fields.int = ["OwnerPersistentID"]
+fields.name = ["AttachSocket"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "B_Toy_Tomato_Standard_C"
+match = ["B_Toy_Tomato_Standard_C"]
+fields.bool = ["bApplyingBackspin", "bApplyingLift", "bDestroyed", "bPlayerPlaced"]
+fields.int = ["OwnerPersistentID"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "Owner"]
+
+[[fortnite.object]]
+name = "B_ToyFootball_Base_C"
+match = ["B_ToyFootball_Base_C"]
+fields.bool = ["bApplyingBackspin", "bApplyingLift", "bDestroyed", "bPlayerPlaced"]
+fields.int = ["OwnerPersistentID"]
+fields.name = ["AttachSocket"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "B_TreelightChain_Hookshot_Rope_v2_C"
+match = ["B_TreelightChain_Hookshot_Rope_v2_C"]
+fields.bool = ["bReelIn"]
+fields.ref = ["Instigator", "Owner", "Projectile", "Weapon"]
+
+[[fortnite.object]]
+name = "B_ZiplineDeployer_Rope_C"
+match = ["B_ZiplineDeployer_Rope_C"]
+fields.ref = ["Instigator", "Owner", "PlayerPawn", "Projectile", "Weapon"]
+
+[[fortnite.object]]
+name = "Barrel_FishingRod_Container_Athena_C"
+match = ["Barrel_FishingRod_Container_Athena_C"]
+fields.bool = ["bAlreadySearched", "bDestroyed", "bInstantDeath"]
+fields.int = ["SearchAnimationCount"]
+fields.ref = ["SearchingPawn"]
+fields.uint = ["MaxHealth"]
+
+[[fortnite.object]]
+name = "BGA_Athena_FlopperSpawn_World_C"
+match = ["BGA_Athena_FlopperSpawn_World_C"]
+fields.bool = ["bDestroyed", "bHidden", "bInstantDeath"]
+fields.ref = ["Owner", "ReplicatedAbilitySystemComponent", "ReplicatedBuildingAttributeSet"]
+
+[[fortnite.object]]
+name = "BGA_Athena_SCMachine_Pickup_C"
+match = ["BGA_Athena_SCMachine_Pickup_C"]
+fields.bool = ["IsPendingKill", "SpawnSoundPlayed", "bDestroyed", "bHidden", "bInstantDeath"]
+fields.float = ["ChipExpirationServerStartTime"]
+fields.int = ["UnHide"]
+fields.ref = ["Owner", "PlayerState"]
+
+[[fortnite.object]]
+name = "BGA_Athena_ShieldGenerator_NonPhysics_C"
+match = ["BGA_Athena_ShieldGenerator_NonPhysics_C"]
+fields.bool = ["bDestroyed", "bHidden", "bInstantDeath", "bResumeSimulation"]
+fields.int = ["SetFXMode"]
+fields.ref = ["AttachComponent", "AttachParent", "Instigator", "Owner"]
+fields.rotator = ["RotationOffset"]
+fields.vector = ["GravHitNormal", "StopSimServerLocation"]
+
+[[fortnite.object]]
+name = "BGA_Athena_SilverBlazerCore_Mini_C"
+match = ["BGA_Athena_SilverBlazerCore_Mini_C"]
+fields.bool = ["bAttached", "bDestroyed", "bHidden", "bInstantDeath"]
+fields.ref = ["AttachComponent", "AttachParent", "Instigator", "Owner", "SpawnedBGA"]
+fields.rotator = ["RotationOffset"]
+
+[[fortnite.object]]
+name = "BGA_CaveEmoteDoor_C"
+match = ["BGA_CaveEmoteDoor_C"]
+fields.bool = ["IsInsideTriggerAndEmoting", "bIsValid"]
+
+[[fortnite.object]]
+name = "BGA_ChomperHead_C"
+match = ["BGA_ChomperHead_C"]
+fields.bool = ["IsMouthOpen"]
+fields.rotator = [
+    "HeadClosedRelativeRotation",
+    "HeadOpenRelativeRotation",
+    "JawClosedRelativeRotation",
+    "JawOpenRelativeRotation",
+]
+
+[[fortnite.object]]
+name = "BGA_ChomperOpenButton_C"
+match = ["BGA_ChomperOpenButton_C"]
+fields.bool = ["ButtonIsPressed"]
+
+[[fortnite.object]]
+name = "BGA_CurlingManager_C"
+match = ["BGA_CurlingManager_C"]
+fields.bool = ["GameIsActive", "bIsInvulnerable"]
+fields.int = ["CurrentTurn", "NumOfTotalRoundsPermitted", "NumTurnsPerTeamPerRound", "TotalTurnsPerGame"]
+
+[[fortnite.object]]
+name = "BGA_DanceHologram_C"
+match = ["BGA_DanceHologram_C"]
+fields.bool = ["ButtonIsPressed"]
+
+[[fortnite.object]]
+name = "BGA_DuckFloaty_NoPhysics_Pirate_C"
+match = ["BGA_DuckFloaty_NoPhysics_Pirate_C"]
+fields.bool = ["bIsInvulnerable"]
+fields.int = ["DuckTeamIndex"]
+
+[[fortnite.object]]
+name = "BGA_DuckRaceManager_C"
+match = ["BGA_DuckRaceManager_C"]
+fields.bool = ["bIsInvulnerable"]
+fields.int = ["NumOfCrateGroupsToSpawn"]
+fields.ref = ["OwningWaterBodySpline"]
+
+[[fortnite.object]]
+name = "BGA_DudeBro_Mini_C"
+match = ["BGA_DudeBro_Mini_C"]
+fields.bool = ["IsActive"]
+
+[[fortnite.object]]
+name = "BGA_EmoteShieldRegenTrigger_C"
+match = ["BGA_EmoteShieldRegenTrigger_C"]
+fields.bool = ["PartyHasStrated", "bIsInvulnerable"]
+
+[[fortnite.object]]
+name = "BGA_ExplosivesDetonator_C"
+match = ["BGA_ExplosivesDetonator_C"]
+fields.bool = ["AllExplosiveArmed", "bIsInvulnerable"]
+fields.int = ["CurrentNumExplosivesArmed", "TotalNumExplosivesToArm"]
+fields.vector = ["HandleEndRelativePosition", "HandleStartRelativePosition"]
+
+[[fortnite.object]]
+name = "BGA_ExplosivesLocation_C"
+match = ["BGA_ExplosivesLocation_C"]
+fields.bool = ["IsPlaced", "bIsInvulnerable"]
+
+[[fortnite.object]]
+name = "BGA_FireBeacon_C"
+match = ["BGA_FireBeacon_C"]
+fields.bool = ["FireActive"]
+fields.int = ["CurrentNumFiresStarted"]
+fields.name = ["LootTierToFire"]
+fields.vector = ["FireScaleMax", "Impulse"]
+
+[[fortnite.object]]
+name = "BGA_FizzyCloud_C"
+match = ["BGA_FizzyCloud_C"]
+fields.bool = ["bDestroyed", "bInstantDeath", "bResumeSimulation"]
+fields.int = ["SetFXMode"]
+fields.ref = ["Instigator", "Owner"]
+fields.vector = ["GravHitNormal", "StopSimServerLocation"]
+
+[[fortnite.object]]
+name = "BGA_HornButton_C"
+match = ["BGA_HornButton_C"]
+fields.ref = ["AttachmentActor"]
+
+[[fortnite.object]]
+name = "BGA_MedCloud_Pocket_C"
+match = ["BGA_MedCloud_Pocket_C"]
+fields.bool = ["bDestroyed", "bInstantDeath", "bResumeSimulation"]
+fields.int = ["SetFXMode"]
+fields.ref = ["AttachComponent", "AttachParent", "Instigator", "Owner"]
+fields.rotator = ["RotationOffset"]
+fields.vector = ["GravHitNormal", "StopSimServerLocation"]
+
+[[fortnite.object]]
+name = "BGA_Moonflax_HealingCactus_C"
+match = ["BGA_Moonflax_HealingCactus_C"]
+fields.bool = ["bWaitingToRegrow"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "BGA_PartySwitch_C"
+match = ["BGA_PartySwitch_C"]
+fields.bool = ["ButtonIsPressed", "bIsInvulnerable"]
+
+[[fortnite.object]]
+name = "BGA_PersonalBubble_Core_C"
+match = ["BGA_PersonalBubble_Core_C"]
+fields.bool = ["bAttached", "bDestroyed", "bHidden", "bInstantDeath"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachComponent", "AttachParent", "Instigator", "Owner", "SpawnedBGA"]
+
+[[fortnite.object]]
+name = "BGA_QuarryStoneCollapse_C"
+match = ["BGA_QuarryStoneCollapse_C"]
+fields.bool = ["IsFallingState"]
+fields.float = ["FinishedDelay"]
+
+[[fortnite.object]]
+name = "BGA_SmokeCloud_C"
+match = ["BGA_SmokeCloud_C"]
+fields.bool = ["bDestroyed", "bInstantDeath", "bResumeSimulation"]
+fields.int = ["SetFXMode"]
+fields.ref = ["AttachComponent", "AttachParent", "Instigator", "Owner"]
+fields.rotator = ["RotationOffset"]
+fields.vector = ["GravHitNormal", "StopSimServerLocation"]
+
+[[fortnite.object]]
+name = "BGA_SuitcaseOfdisappointment_C"
+match = ["BGA_SuitcaseOfdisappointment_C"]
+fields.float = ["OpenTimeSeconds"]
+
+[[fortnite.object]]
+name = "BGA_TargetLandingSite_C"
+match = ["BGA_TargetLandingSite_C"]
+fields.bool = ["bIsInvulnerable"]
+fields.ref = ["TargetManagerRef"]
+
+[[fortnite.object]]
+name = "BGA_TargetLaunchSite_C"
+match = ["BGA_TargetLaunchSite_C"]
+fields.bool = ["bIsInvulnerable"]
+fields.ref = ["LauchpadActor", "TargetManagerRef"]
+
+[[fortnite.object]]
+name = "BGA_ValetMod_OffRoadTire_Pickup_C"
+match = ["BGA_ValetMod_OffRoadTire_Pickup_C"]
+fields.bool = ["bDestroyed", "bHidden", "bInstantDeath"]
+fields.int = ["RepStartMoving"]
+fields.vector = ["JumpCollisionLocation"]
+
+[[fortnite.object]]
+name = "BlastBerryManagerGSC_C"
+match = ["BlastBerryManagerGSC_C"]
+fields.float = ["ServerTimeForRespawnsDisabled"]
+
+[[fortnite.object]]
+name = "BP_ApolloSnowSetup_C"
+match = ["BP_ApolloSnowSetup_C"]
+fields.float = ["CurrentSnowAltitude", "SnowFalling"]
+
+[[fortnite.object]]
+name = "BP_Athena_Environmental_ZipLine_C"
+match = ["BP_Athena_Environmental_ZipLine_C"]
+fields.bool = ["bInitialized"]
+fields.vector = ["EndPosition", "StartPosition"]
+
+[[fortnite.object]]
+name = "BP_Athena_Environmental_ZipLine_Spline_C"
+match = ["BP_Athena_Environmental_ZipLine_Spline_C"]
+fields.bool = ["bInitialized"]
+fields.vector = ["EndPosition", "StartPosition"]
+
+[[fortnite.object]]
+name = "BP_Athena_Environmental_ZipLine_Spline_Continuous_C"
+match = ["BP_Athena_Environmental_ZipLine_Spline_Continuous_C"]
+fields.bool = ["bInitialized"]
+fields.vector = ["EndPosition", "StartPosition"]
+
+[[fortnite.object]]
+name = "BP_Athena_Event_Components_C"
+match = ["BP_Athena_Event_Components_C"]
+fields.float = ["CometPosition"]
+fields.int = ["SpawnLocation"]
+
+[[fortnite.object]]
+name = "BP_Athena_ZipLineDeployer_Spline_C"
+match = ["BP_Athena_ZipLineDeployer_Spline_C"]
+fields.bool = ["bDestroyed", "bHidden", "bInitialized", "bInstantDeath"]
+fields.ref = ["Instigator", "PoleA", "PoleB"]
+fields.vector = ["EndPosition", "PoleASocketLocation", "PoleBSocketLocation", "StartPosition"]
+
+[[fortnite.object]]
+name = "BP_AuraBRActorComp_C"
+match = ["BP_AuraBRActorComp_C"]
+fields.bool = ["IsAuraActive"]
+
+[[fortnite.object]]
+name = "BP_BGA_Outdoor_Campfire_A_C"
+match = ["BP_BGA_Outdoor_Campfire_A_C"]
+fields.bool = ["bBeenUsedNative", "bDestroyed", "bHasBeenLitNative", "bStokedNative"]
+fields.int = ["LitRepBoolNative"]
+fields.ref = ["InteractingPawnNative"]
+
+[[fortnite.object]]
+name = "BP_Blockout_Doorway_A_A_A_C"
+match = ["BP_Blockout_Doorway_A_A_A_C"]
+fields.bool = ["bDestroyed", "bDoorCollisionDisabled", "bDoorOpen", "bFastOpenCloseRequested", "bMirrored"]
+fields.ref = ["DoorMesh", "DoubleDoorMesh"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_Blockout_DoubleDoor_A_A_A_C"
+match = ["BP_Blockout_DoubleDoor_A_A_A_C"]
+fields.ref = ["DoorMesh", "DoubleDoorMesh"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_Blockout_DoubleDoor_A_A_C"
+match = ["BP_Blockout_DoubleDoor_A_A_C"]
+fields.bool = ["bDoorCollisionDisabled", "bDoorOpen", "bFastOpenCloseRequested", "bMirrored"]
+fields.ref = ["DoorMesh", "DoubleDoorMesh"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_BR_SplineMesh_2025_C"
+match = ["BP_BR_SplineMesh_2025_C"]
+fields.bool = ["bDestroyed", "bInstantDeath", "bNoCollision"]
+fields.ref = ["StaticMesh"]
+
+[[fortnite.object]]
+name = "BP_BrickBunker_RampOpen_C"
+match = ["BP_BrickBunker_RampOpen_C"]
+fields.bool = ["bDestroyed", "bInstantDeath", "bPlayerPlaced", "bPlayerPlacedForDestruction"]
+fields.int = ["ProxyGameplayCueDamageMagnitude"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_BrPlayerCompanion_C"
+match = ["BP_BrPlayerCompanion_C"]
+fields.bool = ["bHasInteractionRotationOverride", "bIsRelativeToLeader", "bIsRunning", "bServerIsStopping"]
+fields.float = ["Cooldown", "ReactionTimestamp"]
+fields.ref = ["AbilitySystemComponent", "Instigator"]
+fields.rotator = ["InteractionRotationOverride"]
+fields.vector = ["DestinationOrOffset"]
+
+[[fortnite.object]]
+name = "BP_BrPlayerCompanionComponent_C"
+match = ["BP_BrPlayerCompanionComponent_C"]
+fields.bool = ["bIsRunning"]
+fields.ref = ["PlayerCompanion"]
+
+[[fortnite.object]]
+name = "BP_BurdDecoy_C"
+match = ["BP_BurdDecoy_C"]
+fields.bool = ["bHidden", "bIsHiddenDecoy"]
+
+[[fortnite.object]]
+name = "BP_ExtractionBackpack_Sprite_C"
+match = ["BP_ExtractionBackpack_Sprite_C"]
+fields.bool = ["bIsMaxLevel"]
+fields.name = ["AttachSocket"]
+fields.ref = ["AttachParent", "ExtractableItemDefinition", "Instigator", "Owner", "OwningPawn"]
+
+[[fortnite.object]]
+name = "BP_FerrisWheel_Zipline_Loop_C"
+match = ["BP_FerrisWheel_Zipline_Loop_C"]
+fields.bool = ["bInitialized"]
+fields.vector = ["EndPosition", "StartPosition"]
+
+[[fortnite.object]]
+name = "BP_FortBRVKPlayspace_C"
+match = ["BP_FortBRVKPlayspace_C"]
+fields.bool = ["bIsInitialized"]
+fields.float = ["MatchStartTime"]
+
+[[fortnite.object]]
+name = "BP_FortPawnComponent_ZiplineDeployer_C"
+match = ["BP_FortPawnComponent_ZiplineDeployer_C"]
+fields.float = ["CurrentHeightAboveWorld"]
+
+[[fortnite.object]]
+name = "BP_FortUserOptionsComponent_Sidekicks_C"
+match = ["BP_FortUserOptionsComponent_Sidekicks_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "BP_FrogsPuzzleDoor_Pirate_C"
+match = ["BP_FrogsPuzzleDoor_Pirate_C"]
+fields.vector = ["EndLoc", "StartLoc"]
+
+[[fortnite.object]]
+name = "BP_FrogsPuzzleTurner_Pirate_C"
+match = ["BP_FrogsPuzzleTurner_Pirate_C"]
+fields.rotator = ["NextRelativeRotation"]
+
+[[fortnite.object]]
+name = "BP_Generic_Game_Countdown_C"
+match = ["BP_Generic_Game_Countdown_C"]
+fields.int = ["Stage"]
+
+[[fortnite.object]]
+name = "BP_Hermes_Geyser_C"
+match = ["BP_Hermes_Geyser_C"]
+fields.bool = ["IsDisabled"]
+
+[[fortnite.object]]
+name = "BP_IslandScripting_C"
+match = ["BP_IslandScripting_C"]
+fields.float = ["CachedTime"]
+fields.vector = ["IslandPosition"]
+
+[[fortnite.object]]
+name = "BP_LightCone_01_CH5S3_Animated_C"
+match = ["BP_LightCone_01_CH5S3_Animated_C"]
+fields.ref = ["StaticMesh"]
+
+[[fortnite.object]]
+name = "BP_LightCone_01_CH7S1_C"
+match = ["BP_LightCone_01_CH7S1_C"]
+fields.bool = ["bDestroyed", "bInstantDeath"]
+fields.ref = ["StaticMesh"]
+
+[[fortnite.object]]
+name = "BP_LightCone_01_CH7S1_Proto_C"
+match = ["BP_LightCone_01_CH7S1_Proto_C"]
+fields.ref = ["StaticMesh"]
+
+[[fortnite.object]]
+name = "BP_Museum_Wall_DoubleDoorway_A_A_C"
+match = ["BP_Museum_Wall_DoubleDoorway_A_A_C"]
+fields.bool = ["bDoorCollisionDisabled", "bDoorOpen", "bFastOpenCloseRequested"]
+fields.ref = ["DoorMesh", "DoubleDoorMesh"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_OutageFog_TeamMatchupsManager_C"
+match = ["BP_OutageFog_TeamMatchupsManager_C"]
+fields.bool = ["bRivalriesClosed"]
+fields.name = ["FactionsDisabledOpposingSideRowName", "FactionsDisabledOwnSideRowName"]
+fields.ref = ["Table"]
+
+[[fortnite.object]]
+name = "BP_Prj_PurpleDrool_M_Boss_C"
+match = ["BP_Prj_PurpleDrool_M_Boss_C"]
+fields.bool = ["bHasExploded"]
+fields.float = ["GravityScale"]
+
+[[fortnite.object]]
+name = "BP_Proj_FlipperBalm_QuickJab_Fist_C"
+match = ["BP_Proj_FlipperBalm_QuickJab_Fist_C"]
+fields.float = ["ReplicatedMaxSpeed"]
+fields.int = ["ResumeSimulationCount"]
+fields.ref = ["Instigator", "Owner"]
+
+[[fortnite.object]]
+name = "BP_ReplayPC_Athena_C"
+match = ["BP_ReplayPC_Athena_C"]
+fields.bool = ["bTrapsInNoBuild"]
+fields.ref = ["PlayerState", "WorldInventory"]
+
+[[fortnite.object]]
+name = "BP_ScoutDrone_Spectate_C"
+match = ["BP_ScoutDrone_Spectate_C"]
+fields.bool = ["bIsSpeedBoosting", "bProxyIsCharacterMovementActive"]
+fields.float = ["ReplayLastTransformUpdateTimeStamp"]
+fields.ref = ["Controller", "ControllingPlayerState", "Instigator", "Owner"]
+
+[[fortnite.object]]
+name = "BP_SlabScripting_C"
+match = ["BP_SlabScripting_C"]
+fields.int = ["SlabPOIChanged"]
+
+[[fortnite.object]]
+name = "BP_StationProp_UpgradeBench_C"
+match = ["BP_StationProp_UpgradeBench_C"]
+fields.bool = ["bIsInitiallyBuilding"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_StationProp_VendingMachine_E_Assault_C"
+match = ["BP_StationProp_VendingMachine_E_Assault_C"]
+fields.bool = ["bIsInitiallyBuilding", "bReplicateMovement"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_StationProp_VendingMachine_E_Mending_C"
+match = ["BP_StationProp_VendingMachine_E_Mending_C"]
+fields.bool = ["bIsInitiallyBuilding", "bReplicateMovement"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_StationProp_VendingMachine_E_Shotgun_C"
+match = ["BP_StationProp_VendingMachine_E_Shotgun_C"]
+fields.bool = ["bIsInitiallyBuilding", "bReplicateMovement"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_StationProp_VendingMachine_E_SMG_C"
+match = ["BP_StationProp_VendingMachine_E_SMG_C"]
+fields.bool = ["bIsInitiallyBuilding", "bReplicateMovement"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_SuingClock_TargetedBeamComponent_C"
+match = ["BP_SuingClock_TargetedBeamComponent_C"]
+fields.bool = ["bIsActive", "bMadeImpact"]
+fields.int = ["BeamLevel"]
+fields.vector = ["BeamEndpoint", "BeamStartpoint", "BeamTargetingEndpoint", "BeamTargetingStartpoint", "HitNormal"]
+
+[[fortnite.object]]
+name = "BP_SuingClock_TargetedWideAngleBeamComponent_C"
+match = ["BP_SuingClock_TargetedWideAngleBeamComponent_C"]
+fields.bool = ["bIsActive", "bMadeImpact"]
+fields.int = ["BeamLevel"]
+fields.rotator = ["BeamRotation"]
+fields.vector = ["BeamEndpoint", "BeamStartpoint", "BeamTargetingEndpoint", "BeamTargetingStartpoint", "HitNormal"]
+
+[[fortnite.object]]
+name = "BP_TheBlockMutator_C"
+match = ["BP_TheBlockMutator_C"]
+fields.bool = ["bContentIsReadyOrFailed"]
+
+[[fortnite.object]]
+name = "BP_Toilet_BurdVault_C"
+match = ["BP_Toilet_BurdVault_C"]
+fields.bool = ["bHasBeenFlushed", "bHasBeenLooted"]
+
+[[fortnite.object]]
+name = "BP_TuxedoRope_CircusTent_Small_Roof_OuterCrn_A_A_C"
+match = ["BP_TuxedoRope_CircusTent_Small_Roof_OuterCrn_A_A_C"]
+fields.bool = ["bDestroyed", "bInstantDeath"]
+fields.int = ["ProxyGameplayCueDamageMagnitude"]
+fields.ref = ["EditingPlayer", "TextureData"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "BP_UserOptionComponent_Music_C"
+match = ["BP_UserOptionComponent_Music_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "BP_UserOptionComponent_TemporaryTeams_C"
+match = ["BP_UserOptionComponent_TemporaryTeams_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "BP_UserOptionComponent_VoiceChat_C"
+match = ["BP_UserOptionComponent_VoiceChat_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "BP_Warehouse_DoubleDoor_A_A_C"
+match = ["BP_Warehouse_DoubleDoor_A_A_C"]
+fields.bool = ["bDoorCollisionDisabled", "bDoorOpen", "bFastOpenCloseRequested"]
+fields.ref = ["DoorMesh", "DoubleDoorMesh"]
+
+[[fortnite.object]]
+name = "BP_ZiplineDeployer_Drone_Pole_C"
+match = ["BP_ZiplineDeployer_Drone_Pole_C"]
+fields.bool = ["bDestroyed", "bInstantDeath"]
+fields.ref = [
+    "OtherPole",
+    "Owner",
+    "RegisteredProjectile",
+    "ReplicatedAbilitySystemComponent",
+    "ReplicatedBuildingAttributeSet",
+    "Zipline",
+]
+fields.vector = ["OriginalSpawnLocation"]
+
+[[fortnite.object]]
+name = "C_Athena_FortPawnComponent_Phasing_C"
+match = ["C_Athena_FortPawnComponent_Phasing_C"]
+fields.ref = ["TargetedBuilding"]
+
+[[fortnite.object]]
+name = "C_RiftedWeapons_XPComponent_C"
+match = ["C_RiftedWeapons_XPComponent_C"]
+fields.float = ["ItemXPChangeAmount", "ItemXPPercentage", "ItemXPValue"]
+fields.int = ["PendingPowerUpItemIndex", "SelectedItemIndex"]
+
+[[fortnite.object]]
+name = "C_UpgradedWeapons_XPComponent_C"
+match = ["C_UpgradedWeapons_XPComponent_C"]
+fields.float = ["ItemXPChangeAmount", "ItemXPPercentage", "ItemXPValue"]
+
+[[fortnite.object]]
+name = "CBGA_Athena_Fireflies_C"
+match = ["CBGA_Athena_Fireflies_C"]
+fields.bool = ["IsEvening"]
+
+[[fortnite.object]]
+name = "CBGA_HealthSmall_C"
+match = ["CBGA_HealthSmall_C"]
+fields.ref = ["ReplicatedAbilitySystemComponent", "ReplicatedBuildingAttributeSet"]
+
+[[fortnite.object]]
+name = "CBGA_ShieldsSmall_C"
+match = ["CBGA_ShieldsSmall_C"]
+fields.ref = ["ReplicatedAbilitySystemComponent", "ReplicatedBuildingAttributeSet"]
+
+[[fortnite.object]]
+name = "CBGA_SpookyMist_C"
+match = ["CBGA_SpookyMist_C"]
+fields.ref = ["ReplicatedAbilitySystemComponent", "ReplicatedBuildingAttributeSet"]
+
+[[fortnite.object]]
+name = "CherrySmoke_DualRevolvers_PawnComponent_C"
+match = ["CherrySmoke_DualRevolvers_PawnComponent_C"]
+fields.bool = ["AirDodgeActive", "bIsActive"]
+
+[[fortnite.object]]
+name = "Comp_KeysAndLocks_DisplayCase_MiniMap_C"
+match = ["Comp_KeysAndLocks_DisplayCase_MiniMap_C"]
+fields.bool = ["bIsActive"]
+fields.float = ["CachedMiniMapViewableDistance"]
+
+[[fortnite.object]]
+name = "DSA_BR_Ch7S1_C"
+match = ["DSA_BR_Ch7S1_C"]
+fields.ref = ["Owner", "SequencePlayer"]
+
+[[fortnite.object]]
+name = "DSA_BR_Ch8S1_C"
+match = ["DSA_BR_Ch8S1_C"]
+fields.ref = ["Owner", "SequencePlayer"]
+
+[[fortnite.object]]
+name = "DSA_BR_Delilah_C"
+match = ["DSA_BR_Delilah_C"]
+fields.ref = ["Owner", "SequencePlayer"]
+
+[[fortnite.object]]
+name = "FeedbackAnnouncerAthena_C"
+match = ["FeedbackAnnouncerAthena_C"]
+fields.float = ["ReplayLastTransformUpdateTimeStamp"]
+fields.ref = ["Instigator"]
+
+[[fortnite.object]]
+name = "Floor_Player_Launch_Pad_Child_RF_C"
+match = ["Floor_Player_Launch_Pad_Child_RF_C"]
+fields.bool = ["bCanBeDamaged"]
+fields.float = ["LaunchServerTime"]
+fields.ref = ["AttachedTo", "LaunchedPawn"]
+
+[[fortnite.object]]
+name = "Floor_Player_Launch_Pad_Parent_C"
+match = ["Floor_Player_Launch_Pad_Parent_C"]
+fields.float = ["LaunchServerTime"]
+fields.ref = ["AttachedTo"]
+
+[[fortnite.object]]
+name = "FoodBox_Produce_Athena_C"
+match = ["FoodBox_Produce_Athena_C"]
+fields.bool = ["bAlreadySearched", "bDestroyed", "bInstantDeath"]
+fields.int = ["SearchAnimationCount"]
+fields.ref = ["SearchingPawn"]
+fields.uint = ["MaxHealth"]
+
+[[fortnite.object]]
+name = "FortAthenaMutator_FinalCountdown_C"
+match = ["FortAthenaMutator_FinalCountdown_C"]
+fields.bool = ["bEnabled"]
+fields.int = [
+    "CountdownStartThreshold",
+    "MultiplePlayersEliminatedDetectionCount",
+    "WarnCountdownStartingSoonThreshold",
+    "WarnMultiplePlayersEliminatedThreshold",
+]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "FortWeaponComponent_DualMag_C"
+match = ["FortWeaponComponent_DualMag_C"]
+fields.bool = ["IsNextReloadFast"]
+
+[[fortnite.object]]
+name = "FortWeaponComponent_TargetModeSelector_Base_C"
+match = ["FortWeaponComponent_TargetModeSelector_Base_C"]
+fields.int = ["TargetMode"]
+
+[[fortnite.object]]
+name = "FortWeaponComponent_UnequippedReload_C"
+match = ["FortWeaponComponent_UnequippedReload_C"]
+fields.float = ["ReloadDuration"]
+
+[[fortnite.object]]
+name = "GA_WM_Optic_ToggleThermal_C"
+match = ["GA_WM_Optic_ToggleThermal_C"]
+fields.bool = ["bIsTargeting"]
+fields.ref = ["CurrentThermalWeapon"]
+
+[[fortnite.object]]
+name = "GiftBox_Ceiling_Holiday_C"
+match = ["GiftBox_Ceiling_Holiday_C"]
+fields.bool = ["bDestroyed", "bPlayerPlaced", "bPlayerPlacedForDestruction"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "GiftBox_Floor_Holiday_C"
+match = ["GiftBox_Floor_Holiday_C"]
+fields.bool = ["bDestroyed", "bPlayerPlaced", "bPlayerPlacedForDestruction"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "GiftBox_Wall_Holiday_C"
+match = ["GiftBox_Wall_Holiday_C"]
+fields.bool = ["bDestroyed", "bPlayerPlaced", "bPlayerPlacedForDestruction"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.object]]
+name = "Halloween_Witch_C"
+match = ["Halloween_Witch_C"]
+fields.bool = ["IsActive"]
+
+[[fortnite.object]]
+name = "Hedge_Low_Rectangle_C"
+match = ["Hedge_Low_Rectangle_C"]
+fields.ref = ["AbilitySystemComponent", "BuildingAttributeSet"]
+
+[[fortnite.object]]
+name = "LagerManager_C"
+match = ["LagerManager_C"]
+fields.ref = ["LivingWorldManager"]
+
+[[fortnite.object]]
+name = "LF_1x1_Foundation_C"
+match = ["LF_1x1_Foundation_C"]
+fields.bool = ["bFoundationEnabled"]
+
+[[fortnite.object]]
+name = "LF_3x3_Parent_C"
+match = ["LF_3x3_Parent_C"]
+fields.bool = ["bFoundationEnabled"]
+
+[[fortnite.object]]
+name = "LF_5x5_Parent_C"
+match = ["LF_5x5_Parent_C"]
+fields.bool = ["bServerStreamedInLevel"]
+fields.rotator = ["Rotation"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_5x7_Parent_C"
+match = ["LF_5x7_Parent_C"]
+fields.bool = ["bServerStreamedInLevel"]
+
+[[fortnite.object]]
+name = "LF_5x9_Parent_C"
+match = ["LF_5x9_Parent_C"]
+fields.bool = ["bFoundationEnabled", "bServerStreamedInLevel"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_7x12_Parent_C"
+match = ["LF_7x12_Parent_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.name = ["LevelToStream"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_Athena_POI_15x15_C"
+match = ["LF_Athena_POI_15x15_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_Athena_POI_25x25_C"
+match = ["LF_Athena_POI_25x25_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_Athena_POI_50x50_C"
+match = ["LF_Athena_POI_50x50_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_Athena_POI_7x12_StoneCluster_C"
+match = ["LF_Athena_POI_7x12_StoneCluster_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.name = ["LevelToStream"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LF_Athena_POI_80x80_C"
+match = ["LF_Athena_POI_80x80_C"]
+fields.bool = ["bFoundationEnabled"]
+fields.vector = ["Translation"]
+
+[[fortnite.object]]
+name = "LWP_RE_HotRanchBoss_C"
+match = ["LWP_RE_HotRanchBoss_C"]
+fields.bool = ["bShouldLevelBeVisible"]
+
+[[fortnite.object]]
+name = "MultiInteractActorComponent_C"
+match = ["MultiInteractActorComponent_C"]
+fields.bool = ["bIsActive"]
+fields.float = ["CachedInterpSpeed", "ServerWorldTime", "Time", "Value"]
+fields.name = ["Name", "RowName"]
+
+[[fortnite.object]]
+name = "NPC_VoiceComponent_C"
+match = ["NPC_VoiceComponent_C"]
+fields.ref = ["VoiceSoundBank"]
+
+[[fortnite.object]]
+name = "NPCConversationComponent_C"
+match = ["NPCConversationComponent_C"]
+fields.bool = ["bCanStartConversation", "bConversationModeActive"]
+fields.int = ["ConversationsActive"]
+fields.ref = ["CharacterData"]
+fields.vector = ["ConversationInteractionBoxExtent"]
+
+[[fortnite.object]]
+name = "NPCConversationComponent_Hireable_C"
+match = ["NPCConversationComponent_Hireable_C"]
+fields.bool = ["bCanStartConversation", "bConversationModeActive"]
+fields.int = ["ConversationsActive"]
+fields.ref = ["CharacterData"]
+fields.vector = ["ConversationInteractionBoxExtent"]
+
+[[fortnite.object]]
+name = "NPCLoopStateComponent_C"
+match = ["NPCLoopStateComponent_C"]
+fields.bool = ["bSpawnOutsideTheLoop"]
+
+[[fortnite.object]]
+name = "PersistentFX_DefaultMeshActor_C"
+match = ["PersistentFX_DefaultMeshActor_C"]
+fields.ref = ["StaticMeshToLoad"]
+
+[[fortnite.object]]
+name = "PlayerClamberingComponent_C"
+match = ["PlayerClamberingComponent_C"]
+fields.bool = ["bIsActive"]
+fields.ref = ["TargetActor", "TargetActorComponent"]
+
+[[fortnite.object]]
+name = "PlayerDynamicCapsuleComponent_C"
+match = ["PlayerDynamicCapsuleComponent_C"]
+fields.bool = ["bIsActive"]
+fields.float = ["CapsuleHalfHeight", "CapsuleRadius"]
+
+[[fortnite.object]]
+name = "PlayerHurdleComponent_C"
+match = ["PlayerHurdleComponent_C"]
+fields.bool = ["bValid"]
+
+[[fortnite.object]]
+name = "Prop_Athena_BuriedChest_Dirt_C"
+match = ["Prop_Athena_BuriedChest_Dirt_C"]
+fields.int = ["NumTimesHit"]
+fields.uint = ["Health", "MaxHealth"]
+fields.vector = ["Scale3D"]
+
+[[fortnite.object]]
+name = "Prop_Athena_BuriedChest_Prepper_Dirt_C"
+match = ["Prop_Athena_BuriedChest_Prepper_Dirt_C"]
+fields.vector = ["ChestRotNormal"]
+
+[[fortnite.object]]
+name = "Prop_Athena_BuriedChest_Sand_C"
+match = ["Prop_Athena_BuriedChest_Sand_C"]
+fields.int = ["NumTimesHit"]
+fields.ref = ["ChestActor", "ChestActorPure", "ChestObject", "ChestObjectPure"]
+fields.uint = ["Health", "MaxHealth"]
+fields.vector = ["ChestRotNormal", "Rotation", "Scale3D"]
+
+[[fortnite.object]]
+name = "Prop_Fellable_Boulder_Granite_C"
+match = ["Prop_Fellable_Boulder_Granite_C"]
+fields.bool = ["bDestroyed"]
+fields.uint = ["Health", "MaxHealth"]
+fields.vector = ["FallVector_FX"]
+
+[[fortnite.object]]
+name = "Prop_S16_QuestInteractable_TimeTrials_C"
+match = ["Prop_S16_QuestInteractable_TimeTrials_C"]
+fields.bool = ["bHidden"]
+fields.vector = ["CP8Location"]
+
+[[fortnite.object]]
+name = "PurpleDrool_PushCannon_C"
+match = ["PurpleDrool_PushCannon_C"]
+fields.bool = [
+    "bMoveStickAcceleratesVehicles",
+    "bPlayerTorquingRepped",
+    "bServerIsInUndergroundVolume",
+    "bSupportCosmeticWrap",
+]
+fields.ref = ["Instigator", "Owner"]
+
+[[fortnite.object]]
+name = "QuestGlyph_StormCenter_C"
+match = ["QuestGlyph_StormCenter_C"]
+fields.vector = ["ServerCurrentLocation"]
+
+[[fortnite.object]]
+name = "Rural_House_Wall_9_C"
+match = ["Rural_House_Wall_9_C"]
+fields.bool = ["bDoorCollisionDisabled", "bDoorOpen"]
+fields.rotator = ["DoorDesiredRotOffset"]
+
+[[fortnite.object]]
+name = "SM_FORT_Floors_Generic_BasicTile_C"
+match = ["SM_FORT_Floors_Generic_BasicTile_C"]
+fields.bool = ["bAttachmentPlacementBlockedFront", "bInstantDeath"]
+fields.int = ["ProxyGameplayCueDamageMagnitude"]
+fields.ref = ["AbilitySystemComponent", "BuildingAttributeSet", "ReplicatedMIC"]
+
+[[fortnite.object]]
+name = "SR_Core_C"
+match = ["SR_Core_C"]
+fields.float = ["MediaStartTimeFromInit"]
+fields.int = ["DefaultPlayingIndex"]
+
+[[fortnite.object]]
+name = "SR_Valet_C"
+match = ["SR_Valet_C"]
+fields.bool = ["bAutostartOnEntry"]
+fields.float = ["MediaStartTimeFromInit"]
+fields.int = ["DefaultPlayingIndex"]
+
+[[fortnite.object]]
+name = "TacticalSprintEnergyComponent_C"
+match = ["TacticalSprintEnergyComponent_C"]
+fields.bool = ["bAttributesInitialized"]
+
+[[fortnite.object]]
+name = "TacticalSprintEnergyComponent_DBNO_C"
+match = ["TacticalSprintEnergyComponent_DBNO_C"]
+fields.bool = ["bAttributesInitialized"]
+
+[[fortnite.object]]
+name = "TestPlayerDefinitionComponent_C"
+match = ["TestPlayerDefinitionComponent_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "TODM_A_Child_Athena_Optimize_C"
+match = ["TODM_A_Child_Athena_Optimize_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "TODM_BR_Artemis_C"
+match = ["TODM_BR_Artemis_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner", "WeatherComponent"]
+
+[[fortnite.object]]
+name = "TODM_BR_C"
+match = ["TODM_BR_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "TODM_BR_s14_C"
+match = ["TODM_BR_s14_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "TODM_BR_S8_C"
+match = ["TODM_BR_S8_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "TODM_BR_S8_Child_C"
+match = ["TODM_BR_S8_Child_C"]
+fields.bool = ["bHeightFogEnabled", "bTimeStarted"]
+fields.float = ["TimeOfDay", "TimeOfDayReplicated", "TimeOfDaySpeed"]
+fields.ref = ["Owner"]
+
+[[fortnite.object]]
+name = "ToyOptionsComponent_C"
+match = ["ToyOptionsComponent_C"]
+fields.ref = ["BaseObject"]
+
+[[fortnite.object]]
+name = "Trap_LaunchPadThrown_C"
+match = ["Trap_LaunchPadThrown_C"]
+fields.bool = ["bPlayerPlaced"]
+fields.ref = ["AttachedTo"]
+
+[[fortnite.object]]
+name = "WoodMines_FrameX_C"
+match = ["WoodMines_FrameX_C"]
+fields.ref = ["AbilitySystemComponent", "BuildingAttributeSet"]
+fields.uint = ["Health", "MaxHealth"]
+
+[[fortnite.call]]
+name = "ClientKillFeedMessage"
+match = ["ClientKillFeedMessage"]
+fields.bool = ["bAdded"]
+fields.ref = ["FortPSA"]
+
+[[fortnite.call]]
+name = "ClientRemotePlayerDamagedResourceBuilding"
+match = ["ClientRemotePlayerDamagedResourceBuilding"]
+fields.bool = ["bDestroyed", "bJustHitWeakspot"]
+fields.int = ["PotentialResourceCount"]
+fields.ref = ["BuildingSMActor"]
+
+[[fortnite.call]]
+name = "MulticastClientFireExplosionGameplayCues"
+match = ["MulticastClientFireExplosionGameplayCues"]
+fields.ref = ["PawnInstigator"]
+fields.vector = [
+    "InstigatorExplosionLocation",
+    "InstigatorExplosionNormal",
+    "LocalSpaceImpactLocation",
+    "LocalSpaceImpactNormal",
+]
+
+[[fortnite.call]]
+name = "MulticastLinkAnimLayer"
+match = ["MulticastLinkAnimLayer"]
+fields.ref = ["AnimLayer"]
+
+[[fortnite.call]]
+name = "MulticastLWProjectile_EndActiveAbility"
+match = ["MulticastLWProjectile_EndActiveAbility"]
+fields.float = ["FiringTimestamp"]
+
+[[fortnite.call]]
+name = "MulticastPlayerRebooted"
+match = ["MulticastPlayerRebooted"]
+fields.ref = ["RebootedPlayerState"]
+
+[[fortnite.call]]
+name = "MulticastProjectileRequestUnreliable"
+match = ["MulticastProjectileRequestUnreliable"]
+fields.float = ["GravityScale", "HitscanDistance", "Lifetime", "Speed", "Timestamp"]
+
+[[fortnite.call]]
+name = "MulticastSetWeaponVisibility"
+match = ["MulticastSetWeaponVisibility"]
+fields.bool = ["bIsVisible"]
+fields.ref = ["Weapon"]
+
+[[fortnite.call]]
+name = "MulticastUnlinkAnimLayer"
+match = ["MulticastUnlinkAnimLayer"]
+fields.ref = ["AnimLayer"]
+
+[[fortnite.call]]
+name = "MulticastVehicleInputStateUnreliable"
+match = ["MulticastVehicleInputStateUnreliable"]
+fields.float = ["RightAlpha", "TurnDelta"]
+
+[[fortnite.call]]
+name = "OnDataLayerRuntimeStateChanged"
+match = ["OnDataLayerRuntimeStateChanged"]
+fields.ref = ["InDataLayer"]
+
+[[fortnite.call]]
+name = "AttachNonFishingPickups"
+match = ["AttachNonFishingPickups"]
+fields.ref = ["InputPin"]
+
+[[fortnite.call]]
+name = "BounceMulticast"
+match = ["BounceMulticast"]
+fields.ref = ["Actor"]
+fields.vector = ["position"]
+
+[[fortnite.call]]
+name = "CE_PlayWind"
+match = ["CE_PlayWind"]
+fields.ref = ["Actor"]
+
+[[fortnite.call]]
+name = "ChangeBeaconState"
+match = ["ChangeBeaconState"]
+fields.bool = ["Active"]
+
+[[fortnite.call]]
+name = "ClientMoveChestLoc"
+match = ["ClientMoveChestLoc"]
+fields.vector = ["ChestLoc"]
+
+[[fortnite.call]]
+name = "ClientMoveChestRot"
+match = ["ClientMoveChestRot"]
+fields.rotator = ["ChestRot"]
+
+[[fortnite.call]]
+name = "Destroyed"
+match = ["Destroyed"]
+fields.ref = ["DamageCauser", "DamagedActor", "FHitComponent"]
+fields.vector = ["HitLocation"]
+
+[[fortnite.call]]
+name = "FireEffect"
+match = ["FireEffect"]
+fields.vector = ["HitLocation"]
+
+[[fortnite.call]]
+name = "IgnorePawnCollision"
+match = ["IgnorePawnCollision"]
+fields.ref = ["Target"]
+
+[[fortnite.call]]
+name = "LaunchPlayersOffTop"
+match = ["LaunchPlayersOffTop"]
+fields.ref = ["PlayerPawn"]
+
+[[fortnite.call]]
+name = "LocalGlyphChange"
+match = ["LocalGlyphChange"]
+fields.bool = ["bUnlockGlyph"]
+
+[[fortnite.call]]
+name = "MakeWobbleEffect"
+match = ["MakeWobbleEffect"]
+fields.vector = ["Center"]
+
+[[fortnite.call]]
+name = "MaterialWobble"
+match = ["MaterialWobble"]
+fields.ref = ["Player", "player"]
+
+[[fortnite.call]]
+name = "MulktiCast_ActivateNSForHangtime"
+match = ["MulktiCast_ActivateNSForHangtime"]
+fields.bool = ["Activate"]
+
+[[fortnite.call]]
+name = "Multicast_HandleBinding"
+match = ["Multicast_HandleBinding"]
+fields.ref = ["Actor", "HitComp"]
+
+[[fortnite.call]]
+name = "MulticastCountdownEventTriggered"
+match = ["MulticastCountdownEventTriggered"]
+fields.int = ["PlayersLeft"]
+fields.vector = ["Location"]
+
+[[fortnite.call]]
+name = "OnPowerUpReady"
+match = ["OnPowerUpReady"]
+fields.int = ["CurrentItemIndex", "PendingItemIndex"]
+
+[[fortnite.call]]
+name = "PawnLaunchedCosmetics"
+match = ["PawnLaunchedCosmetics"]
+fields.ref = ["FiredPlayer"]
+
+[[fortnite.call]]
+name = "PlayTeleportFX"
+match = ["PlayTeleportFX"]
+fields.vector = ["PlayerLocation"]
+
+[[fortnite.call]]
+name = "ReplicateKick"
+match = ["ReplicateKick"]
+fields.vector = ["HitLocation"]
+
+[[fortnite.call]]
+name = "RunIn"
+match = ["RunIn"]
+fields.ref = ["Actor"]
+
+[[fortnite.call]]
+name = "RunOut"
+match = ["RunOut"]
+fields.ref = ["Actor"]
+
+[[fortnite.call]]
+name = "SetLastRoundActive"
+match = ["SetLastRoundActive"]
+fields.bool = ["SetActive"]
+
+[[fortnite.call]]
+name = "ToggleAmbientFX"
+match = ["ToggleAmbientFX"]
+fields.bool = ["Active"]
+
+[[fortnite.call]]
+name = "ToggleIdleFX"
+match = ["ToggleIdleFX"]
+fields.bool = ["Activate"]
+
+[[fortnite.call]]
+name = "ToggleLandFX"
+match = ["ToggleLandFX"]
+fields.bool = ["NewHidden"]
+
+[[fortnite.call]]
+name = "TriggerDigFX"
+match = ["TriggerDigFX"]
+fields.vector = ["Location"]

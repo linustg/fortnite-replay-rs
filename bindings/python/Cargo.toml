@@ -1,0 +1,17 @@
+[package]
+name = "fortnite-replay-python"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+fortnite-replay = { path = "../.." }
+fortnite-replay-play = { path = "../play" }
+pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
+self_cell = "1.3"

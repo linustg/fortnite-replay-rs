@@ -1,0 +1,14 @@
+[package]
+name = "fortnite-replay-play"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "Decodes and filters the network stream for the wrappers"
+
+[dependencies]
+fortnite-replay = { path = "../.." }
+
+[profile.test]
+opt-level = 2

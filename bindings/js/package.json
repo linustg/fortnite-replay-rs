@@ -1,0 +1,25 @@
+{
+  "name": "fortnite-replay",
+  "version": "0.1.0",
+  "description": "Parser for Fortnite .replay files, for Node.js and browsers",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./classes": { "types": "./classes.d.ts", "default": "./classes.js" }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js", "index.d.ts", "play.js", "play.d.ts", "updates.js", "updates.d.ts", "classes.js", "classes.d.ts",
+    "types.js", "errors.js", "pkg/fortnite_replay.js", "pkg/fortnite_replay_bg.wasm"
+  ],
+  "engines": { "node": ">=20.16" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "tsc -p test && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  }
+}

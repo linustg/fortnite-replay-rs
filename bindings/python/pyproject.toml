@@ -1,0 +1,22 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fortnite-replay"
+version = "0.1.0"
+description = "Parser for Fortnite .replay files"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+classifiers = ["Programming Language :: Rust", "Typing :: Typed"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pyright>=1.1.390"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "fortnite_replay._native"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
