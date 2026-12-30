@@ -10,25 +10,35 @@ use crate::version::engine;
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Event {
+    /// Name of the event. Unique within the replay.
     pub id: String,
+    /// Kind of the event, such as `playerElim`.
     pub group: String,
+    /// More about the kind of the event, such as `AthenaMatchStats`. Depends on the group.
     pub metadata: String,
+    /// Start in milliseconds since the start of the recording.
     pub start_ms: u32,
+    /// End in milliseconds since the start of the recording.
     pub end_ms: u32,
     /// The first number of the payload, which is the version of its layout in all known events
     /// except `PlayerStateEncryptionKey`.
     pub version: Option<u32>,
+    /// The content.
     pub data: EventData,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[non_exhaustive]
+/// The content of an [`Event`].
 // Eliminations are the largest variant, but also the most common one.
 #[allow(clippy::large_enum_variant)]
 pub enum EventData {
+    /// A player was knocked down or eliminated.
     Elimination(Elimination),
+    /// What the recording player did in the match.
     MatchStats(MatchStats),
+    /// How the team of the recording player finished.
     TeamStats(TeamStats),
     /// The storm moved on to a new safe zone.
     ZoneUpdate(ZoneUpdate),
@@ -40,16 +50,20 @@ pub enum EventData {
     PlayerStateEncryptionKey([u8; 32]),
     /// Wall clock time at the start of the replay, in ticks of 100 ns since 0001-01-01.
     Timecode {
+        /// The number of ticks.
         ticks: i64,
     },
     /// Any other event, decrypted. Also used if a known event has an unexpected layout.
     Unknown(Vec<u8>),
 }
 
+/// A player was knocked down or eliminated.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Elimination {
+    /// The player who was hit.
     pub eliminated: Participant,
+    /// The player who did it.
     pub eliminator: Participant,
     /// Raw weapon category. The meaning of the values has changed between game versions.
     pub gun_type: u8,
@@ -57,66 +71,91 @@ pub struct Elimination {
     pub knocked: bool,
 }
 
+/// A player in an elimination.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Participant {
+    /// Who it was.
     pub id: PlayerId,
     /// Only recorded in some versions.
     pub transform: Option<Transform>,
 }
 
+/// Identifies a player in an event.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum PlayerId {
     /// An account id in newer replays, a display name in old ones.
     Player(String),
+    /// A bot with a name.
     NamedBot(String),
+    /// A bot without a name.
     Bot,
 }
 
+/// What the recording player did in the match.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct MatchStats {
     /// Hit accuracy from 0 to 1.
     pub accuracy: f32,
+    /// Number of assists.
     pub assists: u32,
+    /// Number of eliminated players.
     pub eliminations: u32,
+    /// Damage with weapons.
     pub weapon_damage: u32,
+    /// Damage by other means.
     pub other_damage: u32,
+    /// Number of revived teammates.
     pub revives: u32,
+    /// Damage that the player took.
     pub damage_taken: u32,
+    /// Damage to structures.
     pub damage_to_structures: u32,
+    /// Amount of gathered building materials.
     pub materials_gathered: u32,
+    /// Amount of used building materials.
     pub materials_used: u32,
     /// Distance travelled in centimetres.
     pub total_traveled: u32,
 }
 
+/// How the team of the recording player finished.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct TeamStats {
+    /// Placement of the team.
     pub position: u32,
+    /// Number of players in the match.
     pub total_players: u32,
 }
 
+/// A new safe zone.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct ZoneUpdate {
+    /// Center of the zone.
     pub center: Vector,
     /// Radius in centimetres.
     pub radius: f32,
 }
 
+/// Where a player was over time.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct CharacterSamples {
+    /// Id of the player.
     pub player_id: String,
+    /// The positions, in order of time.
     pub samples: Vec<CharacterSample>,
 }
 
+/// Where a player was at one moment.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct CharacterSample {
+    /// Position of the player.
     pub position: Vector,
     /// Raw movement state. The individual values are not documented anywhere.
     pub movement: u8,

@@ -10,16 +10,24 @@ use crate::version::engine;
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct RepMovement {
+    /// Position in the world.
     pub location: Vector,
+    /// Rotation of the actor.
     pub rotation: Rotator,
+    /// Centimetres per second.
     pub linear_velocity: Vector,
+    /// Speed of the rotation. Only sent for actors with physics.
     pub angular_velocity: Option<Vector>,
+    /// Acceleration. Only sent in newer versions, and not always.
     pub acceleration: Option<Vector>,
 }
 
+/// How precise the angles in a [`RepMovement`] are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RotatorQuantization {
+    /// 8 bits per angle.
     Byte,
+    /// 16 bits per angle.
     Short,
 }
 
@@ -31,15 +39,27 @@ pub struct NetId(pub String);
 /// A changed element of a dynamic array.
 #[derive(Debug, Clone)]
 pub struct ArrayElement<'a> {
+    /// Position in the array, starting at 0.
     pub index: u32,
+    /// The fields of the element that changed.
     pub properties: Vec<Property<'a>>,
 }
 
 /// An element of a replicated array.
 #[derive(Debug)]
 pub enum ArrayItem<'a> {
-    Removed { id: i32 },
-    Changed { id: i32, properties: Vec<Property<'a>> },
+    /// The element is gone.
+    Removed {
+        /// Id of the element, which stays the same while it exists.
+        id: i32,
+    },
+    /// The element is new, or some of its fields changed.
+    Changed {
+        /// Id of the element, which stays the same while it exists.
+        id: i32,
+        /// The fields that were sent.
+        properties: Vec<Property<'a>>,
+    },
 }
 
 impl<'a> BitReader<'a> {

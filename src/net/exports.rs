@@ -14,6 +14,7 @@ const MAX_FIELDS: usize = 1 << 20;
 /// A property or function of a replicated class.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExportField {
+    /// Name of the property or function.
     pub name: Arc<str>,
     /// Hash over the type of the field. Changes when the field's type changes.
     pub compatible_checksum: u32,
@@ -28,6 +29,7 @@ pub struct ExportGroup {
 }
 
 impl ExportGroup {
+    /// The field with this handle, if it is registered.
     pub fn field(&self, handle: u32) -> Option<&ExportField> {
         self.fields.get(handle as usize)?.as_ref()
     }
@@ -97,10 +99,12 @@ impl Exports {
         Some(parts.join("."))
     }
 
+    /// The group with this path.
     pub fn group(&self, path: &str) -> Option<&ExportGroup> {
         self.group_id(path).map(|id| &self.groups[id])
     }
 
+    /// All groups that were registered so far.
     pub fn groups(&self) -> impl Iterator<Item = &ExportGroup> {
         self.groups.iter()
     }

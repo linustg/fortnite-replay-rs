@@ -15,13 +15,19 @@ use crate::types::{Rotator, Vector};
 #[derive(Debug, Clone, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct MatchData {
+    /// Id of the match on the servers of the game.
     pub session_id: Option<String>,
+    /// Team size that the server reports. Missing in most versions, and not always what the teams really have.
     pub team_size: Option<u32>,
+    /// All players, without spectators.
     pub players: Vec<Player>,
     /// Index into `players` of the player who recorded the replay.
     pub recorded_by: Option<usize>,
+    /// Who was knocked down, eliminated and revived, in order.
     pub kill_feed: Vec<KillFeedEntry>,
+    /// Hits by players, in order.
     pub damage: Vec<Damage>,
+    /// The state of the storm after every change.
     pub safe_zones: Vec<SafeZone>,
     /// How much of the network stream could be read.
     pub stats: Stats,
@@ -30,6 +36,7 @@ pub struct MatchData {
     pub unreadable: BTreeSet<String>,
 }
 
+/// A player or bot in the match.
 #[derive(Debug, Clone, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Player {
@@ -39,46 +46,61 @@ pub struct Player {
     pub account_id: Option<String>,
     /// Unique id that the match assigned to a bot.
     pub bot_id: Option<String>,
+    /// Display name.
     pub name: Option<String>,
+    /// True if this is a bot.
     pub is_bot: bool,
     /// Platform code such as `WIN` or `PSN`.
     pub platform: Option<String>,
     /// Season level.
     pub level: Option<i32>,
+    /// Index of the team. In some replays, many bots share one index.
     pub team: Option<u32>,
+    /// Final placement. Missing if the replay does not have it.
     pub placement: Option<u32>,
+    /// Number of eliminations by the player.
     pub kills: u32,
+    /// Number of eliminations by the whole team. Not always set in old versions.
     pub team_kills: u32,
     /// Object name of the character (skin) definition.
     pub character: Option<String>,
+    /// Where the player was, in order of time.
     pub positions: Vec<Position>,
 }
 
+/// Where a player was at one moment.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Position {
     /// Seconds since the start of the recording.
     pub time: f32,
+    /// Position in the world.
     pub location: Vector,
+    /// Direction in which the character faces.
     pub rotation: Rotator,
     /// Centimetres per second.
     pub velocity: Vector,
 }
 
+/// What happened in a [`KillFeedEntry`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum KillFeedKind {
+    /// Knocked down, but not eliminated yet.
     Downed,
+    /// Out of the match, unless a teammate brings the player back.
     Eliminated,
     /// Brought back by a teammate, either from being downed or from being eliminated.
     Revived,
 }
 
+/// A player was knocked down, eliminated or revived.
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct KillFeedEntry {
     /// Seconds since the start of the recording.
     pub time: f32,
+    /// What happened to the player.
     pub kind: KillFeedKind,
     /// Index into [`MatchData::players`].
     pub player: usize,
@@ -88,6 +110,7 @@ pub struct KillFeedEntry {
     pub cause: Option<u32>,
     /// Centimetres.
     pub distance: Option<f32>,
+    /// Where it happened.
     pub location: Option<Vector>,
     /// Gameplay tags describing the weapon and circumstances.
     pub tags: Vec<String>,
@@ -103,9 +126,13 @@ pub struct Damage {
     pub by: usize,
     /// Index of the player who was hit. `None` for structures and other objects.
     pub target: Option<usize>,
+    /// Where the hit was.
     pub location: Vector,
+    /// Amount of damage.
     pub amount: f32,
+    /// True if the game marked the hit as fatal.
     pub is_fatal: bool,
+    /// True if it was a critical hit.
     pub is_critical: bool,
     /// True if the damage went to the shield.
     pub is_shield: bool,
@@ -119,10 +146,13 @@ pub struct SafeZone {
     pub time: f32,
     /// Current radius in centimetres.
     pub radius: f32,
+    /// Radius of the next zone in centimetres.
     pub next_radius: f32,
+    /// Center of the next zone.
     pub next_center: Vector,
     /// Game time at which the zone starts to shrink. Not relative to the recording.
     pub shrink_start: f32,
+    /// Game time at which the zone stops shrinking. Not relative to the recording.
     pub shrink_end: f32,
 }
 

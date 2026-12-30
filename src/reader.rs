@@ -30,6 +30,7 @@ impl<'a> BitReader<'a> {
         Self { data, pos: 0, end: bits.min(data.len() * 8), engine_version }
     }
 
+    /// The [engine network version](crate::version::engine) of the data.
     pub fn engine_version(&self) -> u32 {
         self.engine_version
     }
@@ -39,10 +40,12 @@ impl<'a> BitReader<'a> {
         self.pos
     }
 
+    /// Number of bits that are left.
     pub fn remaining_bits(&self) -> usize {
         self.end - self.pos
     }
 
+    /// True if everything was read.
     pub fn is_empty(&self) -> bool {
         self.pos >= self.end
     }
@@ -57,10 +60,12 @@ impl<'a> BitReader<'a> {
         Ok(start)
     }
 
+    /// Moves on by a number of bits.
     pub fn skip_bits(&mut self, bits: usize) -> Result<()> {
         self.take(bits).map(|_| ())
     }
 
+    /// Moves on by a number of bytes.
     pub fn skip_bytes(&mut self, bytes: usize) -> Result<()> {
         self.skip_bits(bytes.checked_mul(8).ok_or(Error::Malformed("length overflow"))?)
     }
@@ -77,6 +82,7 @@ impl<'a> BitReader<'a> {
         BitReader { data: self.data, pos: bits.start.min(end), end, engine_version: self.engine_version }
     }
 
+    /// Reads one bit.
     #[inline]
     pub fn bit(&mut self) -> Result<bool> {
         let p = self.take(1)?;
@@ -102,27 +108,35 @@ impl<'a> BitReader<'a> {
         Ok(if count == 64 { value } else { value & ((1 << count) - 1) })
     }
 
+    /// Reads an unsigned 8-bit integer.
     pub fn u8(&mut self) -> Result<u8> {
         Ok(self.bits(8)? as u8)
     }
+    /// Reads an unsigned 16-bit integer.
     pub fn u16(&mut self) -> Result<u16> {
         Ok(self.bits(16)? as u16)
     }
+    /// Reads an unsigned 32-bit integer.
     pub fn u32(&mut self) -> Result<u32> {
         Ok(self.bits(32)? as u32)
     }
+    /// Reads a signed 32-bit integer.
     pub fn i32(&mut self) -> Result<i32> {
         Ok(self.u32()? as i32)
     }
+    /// Reads an unsigned 64-bit integer.
     pub fn u64(&mut self) -> Result<u64> {
         self.bits(64)
     }
+    /// Reads a signed 64-bit integer.
     pub fn i64(&mut self) -> Result<i64> {
         Ok(self.u64()? as i64)
     }
+    /// Reads a 32-bit float.
     pub fn f32(&mut self) -> Result<f32> {
         Ok(f32::from_bits(self.u32()?))
     }
+    /// Reads a 64-bit float.
     pub fn f64(&mut self) -> Result<f64> {
         Ok(f64::from_bits(self.u64()?))
     }

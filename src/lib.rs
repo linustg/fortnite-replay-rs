@@ -26,6 +26,8 @@
 //! Damaged files are safe to parse, but the Oodle decompressor reports some kinds of damage by
 //! panicking. That is caught and turned into an error, which does not work with `panic = "abort"`.
 
+#![warn(missing_docs)]
+
 mod codec;
 mod container;
 mod error;

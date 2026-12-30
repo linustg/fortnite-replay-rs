@@ -5,7 +5,12 @@ use std::fmt;
 #[non_exhaustive]
 pub enum Error {
     /// A read went past the end of the available data.
-    UnexpectedEof { needed_bits: usize, remaining_bits: usize },
+    UnexpectedEof {
+        /// Size of the read.
+        needed_bits: usize,
+        /// What was left.
+        remaining_bits: usize,
+    },
     /// The file does not start with the replay magic number.
     NotAReplay(u32),
     /// The header chunk does not start with the network demo magic number.
@@ -13,7 +18,12 @@ pub enum Error {
     /// The file contains no header chunk.
     MissingHeader,
     /// The replay uses a format older than this crate supports.
-    UnsupportedVersion { what: &'static str, version: u32 },
+    UnsupportedVersion {
+        /// Which version number it is.
+        what: &'static str,
+        /// The number in the file.
+        version: u32,
+    },
     /// The replay is marked encrypted, but has no usable key (it was probably never finalised).
     MissingEncryptionKey,
     /// Decryption failed: wrong length or invalid padding.
@@ -24,6 +34,7 @@ pub enum Error {
     Malformed(&'static str),
 }
 
+/// Result with the [`Error`] of this crate.
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 impl fmt::Display for Error {

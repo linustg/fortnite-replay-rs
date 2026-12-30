@@ -31,7 +31,9 @@ pub struct Actor {
     pub net_guid: u32,
     /// Network id of the template the actor was spawned from. Zero for actors that are part of the map.
     pub archetype: u32,
+    /// Where it was when it appeared, if that was sent.
     pub location: Option<Vector>,
+    /// How it was rotated when it appeared, if that was sent.
     pub rotation: Option<Rotator>,
 }
 
@@ -39,13 +41,17 @@ pub struct Actor {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum CloseReason {
+    /// The actor no longer exists.
     Destroyed,
     /// The actor still exists but will not change for a while.
     Dormancy,
+    /// The level that the actor is in was unloaded.
     LevelUnloaded,
     /// The actor still exists but is too far away to matter.
     Relevancy,
+    /// The server stopped replicating the actor. Clients go on with it on their own.
     TearOff,
+    /// Any other reason, with the number from the file.
     Unknown(u8),
 }
 
@@ -54,13 +60,16 @@ pub enum CloseReason {
 pub struct Context<'a> {
     /// Seconds since the start of the recording.
     pub time: f32,
+    /// Names of objects and fields that were registered so far.
     pub exports: &'a Exports,
 }
 
 /// One property in an [`Update`].
 #[derive(Debug, Clone)]
 pub struct Property<'a> {
+    /// Number of the field in its [`ExportGroup`].
     pub handle: u32,
+    /// Name of the field, such as `TeamIndex`.
     pub name: &'a str,
     /// The undecoded value. The replay does not say what type it has; use the
     /// reader method that fits.
@@ -70,9 +79,11 @@ pub struct Property<'a> {
 /// New property values for an object, or the arguments of a function call.
 #[derive(Debug)]
 pub struct Update<'a> {
+    /// The actor that the object belongs to.
     pub actor: &'a Actor,
     /// The updated object: the actor's archetype (or the actor itself), or the class of one of its components.
     pub object: u32,
+    /// The class of the object, or the called function.
     pub group: &'a ExportGroup,
     data: BitReader<'a>,
     entries: &'a [PropertyEntry],
@@ -94,6 +105,7 @@ impl<'a> Update<'a> {
         })
     }
 
+    /// The value of the property with this name, if it was sent.
     pub fn property(&self, name: &str) -> Option<BitReader<'a>> {
         self.properties().find(|p| p.name == name).map(|p| p.value)
     }
@@ -102,10 +114,13 @@ impl<'a> Update<'a> {
 /// A property with its own serialisation format, such as an inventory.
 #[derive(Debug)]
 pub struct CustomProperty<'a> {
+    /// The actor that has the property.
     pub actor: &'a Actor,
+    /// The object with the property, like [`Update::object`].
     pub object: u32,
     /// Group of the class that has the property.
     pub group: &'a ExportGroup,
+    /// Name of the property.
     pub name: &'a str,
     /// The undecoded value. Many of these are arrays readable with [`read_fast_array`].
     pub value: BitReader<'a>,
@@ -116,12 +131,15 @@ pub struct CustomProperty<'a> {
 pub trait Visitor {
     /// A frame begins. Everything until the next call happened at this time.
     fn frame(&mut self, cx: &Context) {}
+    /// An actor appeared, either because it was created or because it became relevant for the recording player.
     fn actor_opened(&mut self, cx: &Context, actor: &Actor) {}
+    /// There are no more updates for the actor, at least for now.
     fn actor_closed(&mut self, cx: &Context, actor: &Actor, reason: CloseReason) {}
     /// Properties of an actor or one of its components changed.
     fn update(&mut self, cx: &Context, update: &Update) {}
     /// The server called a function on an actor. `call.group` describes the function.
     fn function_call(&mut self, cx: &Context, call: &Update) {}
+    /// A property with its own serialisation format changed.
     fn custom_property(&mut self, cx: &Context, property: &CustomProperty) {}
     /// Extra data attached to an actor. Fortnite uses it for player names, and
     /// replays before 6.00 for the movement of characters.
@@ -159,11 +177,17 @@ impl<V: Visitor + ?Sized> Visitor for &mut V {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Stats {
+    /// Frames of the recording.
     pub frames: u64,
+    /// Network packets.
     pub packets: u64,
+    /// Bunches, which are the parts of packets that belong to one actor.
     pub bunches: u64,
+    /// Updates of objects.
     pub updates: u64,
+    /// Properties in all updates and function calls.
     pub properties: u64,
+    /// Function calls by the server.
     pub function_calls: u64,
     /// Data chunks that failed to decode or contained an invalid frame.
     pub failed_chunks: u64,
@@ -279,10 +303,12 @@ impl<V: Visitor> Playback<'_, V> {
         true
     }
 
+    /// The visitor, with what it collected so far.
     pub fn visitor(&self) -> &V {
         &self.player.visitor
     }
 
+    /// The visitor, for example to take out what it collected.
     pub fn visitor_mut(&mut self) -> &mut V {
         &mut self.player.visitor
     }

@@ -14,7 +14,9 @@ const NETWORK_MAGIC: u32 = 0x2CF5_A13D;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct CustomVersion {
+    /// Identifies the subsystem.
     pub guid: [u8; 16],
+    /// Its version.
     pub version: u32,
 }
 
@@ -22,19 +24,27 @@ pub struct CustomVersion {
 #[derive(Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct ReplayInfo {
+    /// See [`crate::version::file`].
     pub file_version: u32,
+    /// Versions of single subsystems. Empty in files from before they were added.
     pub custom_versions: Vec<CustomVersion>,
     /// Match length. Server replays that were never finalised contain a placeholder.
     pub length_ms: u32,
+    /// See [`crate::version::network`].
     pub network_version: u32,
+    /// Number of the source revision that the game was built from.
     pub changelist: u32,
+    /// Name of the replay.
     pub friendly_name: String,
     /// True if the recording was still running when the file was written.
     pub is_live: bool,
     /// Recording time as raw .NET-style ticks (100 ns since 0001-01-01), local time.
     pub timestamp_ticks: Option<i64>,
+    /// True if the network stream is compressed.
     pub is_compressed: bool,
+    /// True if the events and the network stream are encrypted. They are decrypted automatically.
     pub is_encrypted: bool,
+    /// Key for the content of the replay. Empty if there is none.
     #[cfg_attr(feature = "serde", serde(skip))]
     pub encryption_key: Vec<u8>,
 }
@@ -67,15 +77,25 @@ impl ReplayInfo {
 #[derive(Debug, Clone, PartialEq, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Header {
+    /// See [`crate::version::network`].
     pub network_version: u32,
+    /// Versions of single subsystems. Empty in replays from before they were added.
     pub custom_versions: Vec<CustomVersion>,
+    /// Checksum with which the engine compares network versions.
     pub network_checksum: u32,
+    /// See [`crate::version::engine`]. Most layouts in the network stream depend on it.
     pub engine_network_version: u32,
+    /// Version of the game's own network protocol. 0 in all replays seen so far.
     pub game_network_protocol_version: u32,
+    /// Id of the replay. Missing in old versions.
     pub guid: Option<[u8; 16]>,
+    /// Major version of the Unreal Engine. 0 in old versions, which do not record it.
     pub engine_major: u16,
+    /// Minor version of the Unreal Engine.
     pub engine_minor: u16,
+    /// Patch version of the Unreal Engine.
     pub engine_patch: u16,
+    /// Number of the source revision that the game was built from.
     pub changelist: u32,
     /// Build branch, such as `++Fortnite+Release-33.11`.
     pub branch: String,
@@ -85,21 +105,31 @@ pub struct Header {
     pub levels: Vec<(String, u32)>,
     /// See [`crate::version::header_flags`].
     pub flags: u32,
+    /// Text that the game added to the header.
     pub game_specific_data: Vec<String>,
+    /// Settings of the recording. Missing in old versions.
     pub recording: Option<RecordingMetadata>,
     /// Bytes after the last known field. Not zero if a newer version added something.
     pub unread_bytes: usize,
 }
 
+/// Settings with which the replay was recorded.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct RecordingMetadata {
+    /// Lowest number of recorded frames per second.
     pub min_record_hz: f32,
+    /// Highest number of recorded frames per second.
     pub max_record_hz: f32,
+    /// Time limit for recording a frame, in milliseconds. -1 in some replays.
     pub frame_limit_ms: f32,
+    /// Time limit per frame for recording a checkpoint, in milliseconds. -1 in some replays.
     pub checkpoint_limit_ms: f32,
+    /// Platform that recorded the replay.
     pub platform: String,
+    /// Raw value of the engine's build configuration.
     pub build_config: u8,
+    /// Raw value of the engine's build target type.
     pub build_target: u8,
 }
 
@@ -112,32 +142,43 @@ impl Header {
         Some((major, parts.next().and_then(|m| m.parse().ok()).unwrap_or(0)))
     }
 
+    /// Checks one of the [`header_flags`](crate::version::header_flags).
     pub fn has_flag(&self, flag: u32) -> bool {
         self.flags & flag != 0
     }
 }
 
+/// What a [`Chunk`] contains.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub enum ChunkKind {
+    /// The [`Header`].
     Header,
+    /// A piece of the network stream, see [`DataChunk`].
     ReplayData,
+    /// The state of the match at one moment, for fast-forwarding. Not decoded by this crate.
     Checkpoint,
+    /// An [`Event`].
     Event,
+    /// Anything else, with the number from the file.
     Unknown(u32),
 }
 
 /// A chunk of the file, still encrypted and compressed.
 #[derive(Debug, Clone, Copy)]
 pub struct Chunk<'a> {
+    /// What the chunk contains.
     pub kind: ChunkKind,
+    /// The content.
     pub data: &'a [u8],
 }
 
 /// A piece of the recorded network stream.
 #[derive(Debug, Clone, Copy)]
 pub struct DataChunk<'a> {
+    /// Start in milliseconds since the start of the recording.
     pub start_ms: u32,
+    /// End in milliseconds since the start of the recording.
     pub end_ms: u32,
     /// Encrypted and compressed payload. See [`Replay::decode_data`].
     pub payload: &'a [u8],
@@ -149,14 +190,21 @@ pub struct DataChunk<'a> {
 /// network stream is decoded on demand by [`Replay::play`] or [`Replay::match_data`].
 #[derive(Debug, Clone)]
 pub struct Replay<'a> {
+    /// The block at the start of the file.
     pub info: ReplayInfo,
+    /// Which build recorded the replay, and how.
     pub header: Header,
+    /// Events from outside of the network stream, in file order.
     pub events: Vec<Event>,
     chunks: Vec<Chunk<'a>>,
     truncated: bool,
 }
 
 impl<'a> Replay<'a> {
+    /// Reads the container, the header and the events. The network stream is not touched yet.
+    ///
+    /// Fails if the file is not a replay, or too old or damaged for that. A file that ends
+    /// early is fine, see [`Replay::is_truncated`].
     pub fn parse(data: &'a [u8]) -> Result<Self> {
         let mut r = BitReader::new(data, 0);
         let info = read_info(&mut r)?;
