@@ -1,0 +1,584 @@
+event ActorsPosition  version 09
+event AdditionGFPEventGroup  (not decoded)
+event AthenaReplayBrowserEvents AthenaMatchStats version 00
+event AthenaReplayBrowserEvents AthenaMatchTeamStats version 00
+event CharacterSample  version 05
+event CharacterSample  version 09
+event PlayerStateEncryptionKey 
+event Timecode  version 09
+event Timecode  version 10
+event ZoneUpdate  version 05
+event ZoneUpdate  version 08
+event ZoneUpdate  version 09
+event playerElim  version 00
+event playerElim  version 03
+event playerElim  version 05
+event playerElim  version 08
+event playerElim  version 09
+event playerElim  version 10
+event sessionG0  (not decoded)
+field Damage.HitActor
+field Damage.HitBoneName
+field Damage.HitComponent
+field Damage.LocalSpaceImpactNormal
+field Damage.LocalSpaceImpactPoint
+field Damage.Location
+field Damage.Magnitude
+field Damage.NonPlayerHitActor
+field Damage.NonPlayerbIsCritical
+field Damage.NonPlayerbIsFatal
+field Damage.Normal
+field Damage.SourceWeapon
+field Damage.bFiredWhileTargeting
+field Damage.bIsBallistic
+field Damage.bIsBeam
+field Damage.bIsCritical
+field Damage.bIsFatal
+field Damage.bIsShield
+field Damage.bIsShieldApplied
+field Damage.bIsShieldDestroyed
+field Damage.bOffhandWasFired
+field Damage.bWeaponActivate
+field GameState.AICharacterPartsPreloadData
+field GameState.AIPawnCustomizationPreloadData
+field GameState.ActiveTeamNums
+field GameState.AdditionalPlaylistLevelsStreamed
+field GameState.AirCraftBehavior
+field GameState.AircraftStartTime
+field GameState.Aircrafts
+field GameState.AnnouncementManager
+field GameState.BroadcastSpectatorInfo
+field GameState.CachedSafeZoneStartUp
+field GameState.ClientItemDefsToLoad
+field GameState.ClientVehicleClassesToLoad
+field GameState.CraftingBonus
+field GameState.CreativePlotManager
+field GameState.CreativeRealEstatePlotManager
+field GameState.CurieManager
+field GameState.CurrentHighScore
+field GameState.CurrentHighScoreTeam
+field GameState.CurrentPlaylistData
+field GameState.CurrentPlaylistId
+field GameState.DefaultBattleBus
+field GameState.DefaultGliderRedeployCanRedeploy
+field GameState.DefaultParachuteDeployTraceForGroundDistance
+field GameState.DefaultRebootMachineHotfix
+field GameState.DefaultRedeployGliderHeightLimit
+field GameState.DefaultRedeployGliderLateralVelocityMult
+field GameState.ElapsedTime
+field GameState.EndGameKickPlayerTime
+field GameState.EndGameStartTime
+field GameState.EventId
+field GameState.EventTournamentRound
+field GameState.ExplicitGloballyBlockedAbilityTags
+field GameState.FeedbackManager
+field GameState.FlightSpeed
+field GameState.FlightStartLocation
+field GameState.FlightStartRotation
+field GameState.FortTimeOfDayManager
+field GameState.GameDifficulty
+field GameState.GameFlagData
+field GameState.GameModeClass
+field GameState.GamePhase
+field GameState.GameServerNodeType
+field GameState.GameSessionID
+field GameState.GameSessionId
+field GameState.GameplayState
+field GameState.GlobalEnvironmentAbilityActor
+field GameState.GoldenPoiLocationTags
+field GameState.HopRockDuration
+field GameState.ItemCollector
+field GameState.LobbyAction
+field GameState.MapInfo
+field GameState.Mappings
+field GameState.MatchStartTime
+field GameState.MatchState
+field GameState.MatchesProxyMatchId
+field GameState.MatchmakingLinkType
+field GameState.MissionManager
+field GameState.Mnemonic
+field GameState.MusicManagerBank
+field GameState.MusicManagerSubclass
+field GameState.MutatorGenericInt_0
+field GameState.MutatorGenericInt_1
+field GameState.MutatorGenericInt_2
+field GameState.POIManager
+field GameState.PawnForReplayRelevancy
+field GameState.PlayerBotsLeft
+field GameState.PlayerSharedMaxTrapAttributes
+field GameState.PlayersLeft
+field GameState.PlayersLoaded
+field GameState.PlayspaceManager
+field GameState.PoiManager
+field GameState.PrioritizedCosmeticIndices
+field GameState.ProductTag
+field GameState.PublishingPartyType
+field GameState.RealMatchStartTime
+field GameState.RecorderPlayerState
+field GameState.RemoteRole
+field GameState.ReplOverrideData
+field GameState.ReplicatedServerTickRate
+field GameState.ReplicatedWorldRealTimeSecondsDouble
+field GameState.ReplicatedWorldTimeSeconds
+field GameState.ReplicatedWorldTimeSecondsDouble
+field GameState.ReticulatedSplineDefinitions
+field GameState.ReticulatedSplineIds
+field GameState.Role
+field GameState.RolledLootGroupTags
+field GameState.RoundTimeAccumulated
+field GameState.RoundTimeCriticalThreshold
+field GameState.SafeZoneDamage
+field GameState.SafeZoneIndicator
+field GameState.SafeZonePauseTime
+field GameState.SafeZonePhase
+field GameState.SafeZonesStartTime
+field GameState.ServerChangelistNumber
+field GameState.ServerGameplayTagIndexHash
+field GameState.ServerStability
+field GameState.ServerToClientPreloadList
+field GameState.SignalInStormLostSpeed
+field GameState.SignalInStormRegenSpeed
+field GameState.SpawnPointsAllocated
+field GameState.SpawnPointsCap
+field GameState.SpecialActorData
+field GameState.SpectateAPartyMemberAvailable
+field GameState.SpectatorClass
+field GameState.StormCNDamageVulnerabilityLevel0
+field GameState.StormCNDamageVulnerabilityLevel1
+field GameState.StormCNDamageVulnerabilityLevel2
+field GameState.StormCNDamageVulnerabilityLevel3
+field GameState.StormCapState
+field GameState.SupplyDropWaveStartedSoundCue
+field GameState.TeamCount
+field GameState.TeamFlightPaths
+field GameState.TeamSize
+field GameState.TeamXPlayersLeft
+field GameState.TeamsLeft
+field GameState.TimeTillDropEnd
+field GameState.TimeTillDropStart
+field GameState.TimeTillFlightEnd
+field GameState.TotalPlayerStructures
+field GameState.TrackedCosmetics
+field GameState.UIMapManager
+field GameState.UtcTimeStartedMatch
+field GameState.VariantUsageByCosmetic
+field GameState.Version
+field GameState.VolumeManager
+field GameState.WarmupCountdownEndTime
+field GameState.WarmupCountdownStartTime
+field GameState.WinningPlayerList
+field GameState.WinningPlayerState
+field GameState.WinningTeam
+field GameState.WorldDaysElapsed
+field GameState.WorldLevel
+field GameState.WorldManager
+field GameState.bAircraftIsLocked
+field GameState.bAllowLayoutRequirementsFeature
+field GameState.bAllowUserPickedCosmeticBattleBus
+field GameState.bAutoCollectRebootCards
+field GameState.bConnectedToRoot
+field GameState.bCraftingEnabled
+field GameState.bDamageComboHUDEnabled
+field GameState.bEnabled
+field GameState.bEpicOriginal
+field GameState.bFishingCollectionEnabled
+field GameState.bGlobalCeaseFire
+field GameState.bIsLargeTeamGame
+field GameState.bIsTournamentMatch
+field GameState.bIsUsingDownloadOnDemand
+field GameState.bReplicatedHasBegunPlay
+field GameState.bSafeZonePaused
+field GameState.bSkyTubesDisabled
+field GameState.bSkyTubesShuttingDown
+field GameState.bStormReachedFinalPosition
+field Pawn.Acceleration
+field Pawn.AccelerationPack
+field Pawn.AccelerationZPack
+field Pawn.AnimBPOverride
+field Pawn.AnimMontage
+field Pawn.AnimRootMotionTranslationScale
+field Pawn.AnimTrailDisableFlashCount
+field Pawn.Animation
+field Pawn.AppliedSwaps
+field Pawn.AssetIndices
+field Pawn.AttachComponent
+field Pawn.AttachParent
+field Pawn.AttachSocket
+field Pawn.AttributeReplicationProxy
+field Pawn.AuthoritativeRootMotion
+field Pawn.AuthoritativeValue
+field Pawn.Backpack
+field Pawn.BalloonActiveCount
+field Pawn.BannerColorId
+field Pawn.BannerIconId
+field Pawn.BaseID
+field Pawn.BlendTime
+field Pawn.BoneName
+field Pawn.BoundsWidth
+field Pawn.BuildingState
+field Pawn.CapsuleHalfHeightAthena
+field Pawn.CapsuleHalfHeightFortPawn
+field Pawn.CapsuleRadiusAthena
+field Pawn.CapsuleRadiusFortPawn
+field Pawn.CharPartMontages
+field Pawn.Character
+field Pawn.CharacterVariantChannels
+field Pawn.Controller
+field Pawn.CrouchedRunSpeed
+field Pawn.CrouchedSprintSpeed
+field Pawn.CurrentMovementStyle
+field Pawn.CurrentWeapon
+field Pawn.DBNOCarryEvent
+field Pawn.DBNOHoister
+field Pawn.DBNORevivalStacking
+field Pawn.DBNORevivingActorsCount
+field Pawn.Dances
+field Pawn.DataTable
+field Pawn.DeathTags
+field Pawn.EmoteRandomSeed
+field Pawn.EmoteWalkSpeed
+field Pawn.EncryptedPawnReplayData
+field Pawn.EntryTime
+field Pawn.ExitSocketIndex
+field Pawn.FastReplicationMinimalReplicationTags
+field Pawn.FastReplicationReplicatedLooseTags
+field Pawn.FlySpeed
+field Pawn.FootstepBankOverride
+field Pawn.ForcePlayBit
+field Pawn.ForwardAlpha
+field Pawn.Glider
+field Pawn.GliderOverrideStack
+field Pawn.GravityFloorAltitude
+field Pawn.GravityFloorGravityScalar
+field Pawn.GravityFloorWidth
+field Pawn.GravityScale
+field Pawn.GravityZScale
+field Pawn.GroupEmoteLookTarget
+field Pawn.GroupEmoteTailTarget
+field Pawn.Instigator
+field Pawn.InteractComponent
+field Pawn.IsStopped
+field Pawn.ItemSpecialActorID
+field Pawn.ItemWraps
+field Pawn.JumpFlashCount
+field Pawn.JumpFlashCountPacked
+field Pawn.JumpZVelocity
+field Pawn.LandingFlashCountPacked
+field Pawn.LastReplicatedEmoteExecuted
+field Pawn.LinearVelocity
+field Pawn.LoadingScreen
+field Pawn.LocalDirection
+field Pawn.LocalPosition
+field Pawn.Location
+field Pawn.LocationOffset
+field Pawn.MeshHeightAdjustAthena
+field Pawn.MeshHeightAdjustFortPawn
+field Pawn.Montage
+field Pawn.MovementBase
+field Pawn.MovementBaseBoneName
+field Pawn.MovementDir
+field Pawn.MovementInputPacked
+field Pawn.MusicPack
+field Pawn.NextSectionID
+field Pawn.On Death Controller
+field Pawn.On Death Damage Tags
+field Pawn.On Death Effect Context
+field Pawn.On Death Momentum
+field Pawn.Owner
+field Pawn.PackedReplicatedSlopeAngles
+field Pawn.ParachuteAttachment
+field Pawn.PawnMontage
+field Pawn.PawnUniqueID
+field Pawn.PetSkin
+field Pawn.PetState
+field Pawn.PhysicsObjectOwner
+field Pawn.Pickaxe
+field Pawn.PitchAlpha
+field Pawn.PlayInstanceId
+field Pawn.PlayRate
+field Pawn.PlayerState
+field Pawn.Position
+field Pawn.PreRecoilInputDeltaPacked
+field Pawn.PrimaryAssets
+field Pawn.RandomDefaultCosmeticHashValue
+field Pawn.RefActor
+field Pawn.RelativeScale3D
+field Pawn.RemoteRole
+field Pawn.RemoteViewData32
+field Pawn.RemoteViewPitch
+field Pawn.RepActiveMovementModeExtension
+field Pawn.RepAnimMontageInfo
+field Pawn.RepAnimMontageStartSection
+field Pawn.RepIndex
+field Pawn.RepMovementModeExtension
+field Pawn.ReplayData64
+field Pawn.ReplayLastTransformUpdateTimeStamp
+field Pawn.ReplayRepAnimMontageInfo
+field Pawn.ReplayViewRotation
+field Pawn.ReplicatedMovement
+field Pawn.ReplicatedMovementMode
+field Pawn.ReplicatedSkyTube
+field Pawn.ReplicatedViewYaw
+field Pawn.ReplicatedWaterBody
+field Pawn.RightAlpha
+field Pawn.Role
+field Pawn.Rotation
+field Pawn.RotationOffset
+field Pawn.RowName
+field Pawn.RunSpeed
+field Pawn.Scale3D
+field Pawn.SeatIndex
+field Pawn.ServerLoadoutChangeSync
+field Pawn.ServerStandardPlayInstanceId
+field Pawn.ServerWorldTimeRevivalTime
+field Pawn.SimulatedProxyActiveGameplayCues
+field Pawn.SimulatedProxyGameplayCues
+field Pawn.SimulatedProxyMinimalReplicationGameplayCues
+field Pawn.SkipPositionCorrection
+field Pawn.SkyDiveContrail
+field Pawn.SocketOffset
+field Pawn.SpawnImmunityTime
+field Pawn.SpawnTime
+field Pawn.SprintSpeed
+field Pawn.StasisModes
+field Pawn.SteerAlpha
+field Pawn.TeleportCounter
+field Pawn.Translation
+field Pawn.TurnDelta
+field Pawn.UpwardLaunchVelocity
+field Pawn.Vehicle
+field Pawn.VehicleApexZ
+field Pawn.VocalChords
+field Pawn.WalkSpeed
+field Pawn.WeaponActivated
+field Pawn.WorldLookDir
+field Pawn.Zipline
+field Pawn.bCanBeDamaged
+field Pawn.bHidden
+field Pawn.bIgnoreForwardInAir
+field Pawn.bIgnoreNextFallingDamage
+field Pawn.bImprovedDBNOEnabled
+field Pawn.bInGliderRedeploy
+field Pawn.bIsActive
+field Pawn.bIsCrouched
+field Pawn.bIsDBNO
+field Pawn.bIsDefaultCharacter
+field Pawn.bIsDisconnectedPawn
+field Pawn.bIsDying
+field Pawn.bIsHonking
+field Pawn.bIsInAnyStorm
+field Pawn.bIsInWaterVolume
+field Pawn.bIsInsideSafeZone
+field Pawn.bIsInvulnerable
+field Pawn.bIsJumping
+field Pawn.bIsOutsideSafeZone
+field Pawn.bIsParachuteForcedOpen
+field Pawn.bIsParachuteOpen
+field Pawn.bIsPlayingEmote
+field Pawn.bIsProxySimulationTimedOut
+field Pawn.bIsRandomDefaultCosmeticHashSet
+field Pawn.bIsReversing
+field Pawn.bIsSkyDivingFromBus
+field Pawn.bIsSkydiving
+field Pawn.bIsSkydivingFromBus
+field Pawn.bIsSkydivingFromLaunchPad
+field Pawn.bIsSliding
+field Pawn.bIsSlopeSliding
+field Pawn.bIsSprinting
+field Pawn.bIsSwappingCharacterParts
+field Pawn.bIsSynchedAction
+field Pawn.bIsTacticalSprinting
+field Pawn.bIsTargeting
+field Pawn.bIsTargetingConsumableThrow
+field Pawn.bIsUsingConsumable
+field Pawn.bIsWaitingForEmoteInteraction
+field Pawn.bIsWaterJump
+field Pawn.bIsWaterSprintBoost
+field Pawn.bIsWaterSprintBoostPending
+field Pawn.bIsZiplining
+field Pawn.bJumped
+field Pawn.bLockGroupEmoteLeaderRotation
+field Pawn.bMovementModifier0
+field Pawn.bMovementModifier1
+field Pawn.bMovingEmote
+field Pawn.bNetMovementPrioritized
+field Pawn.bPlayBit
+field Pawn.bProxyIsCharacterMovementActive
+field Pawn.bProxyIsJumpForceApplied
+field Pawn.bReachedEnd
+field Pawn.bRelativePosition
+field Pawn.bRelativeRotation
+field Pawn.bReplicateMovement
+field Pawn.bReplicatedIsInGoop
+field Pawn.bReplicatedIsInSlipperyMovement
+field Pawn.bReplicatedIsInVortex
+field Pawn.bServerHasBaseComponent
+field Pawn.bServerHasVelocity
+field Pawn.bShouldSyncAnimationWithEmoteLeader
+field Pawn.bShouldUseCharacterMovementIdleFastPath
+field Pawn.bStartedInteractSearch
+field Pawn.bTearOff
+field Pawn.bWasDBNOOnDeath
+field Pawn.bWeaponActivated
+field Pawn.bWeaponHolstered
+field Pawn.duration
+field Pawn.position
+field PlayerState.BotUniqueId
+field PlayerState.CachedLoadoutCharacterUngated
+field PlayerState.CharacterBodyType
+field PlayerState.CharacterGender
+field PlayerState.CharacterParts
+field PlayerState.ColorId
+field PlayerState.CompressedPing
+field PlayerState.DeathCause 5 bits
+field PlayerState.DeathCause 6 bits
+field PlayerState.DeathCircumstance
+field PlayerState.DeathLocation
+field PlayerState.DeathRotation
+field PlayerState.DeathServerTime
+field PlayerState.DeathTags
+field PlayerState.Distance
+field PlayerState.FinisherOrDowner
+field PlayerState.FinisherOrDownerTags
+field PlayerState.GatingRandomHash
+field PlayerState.HeroType
+field PlayerState.IconId
+field PlayerState.InitialSquadSize
+field PlayerState.Instigator
+field PlayerState.InteractingRebootVan
+field PlayerState.KeepPlayingTogetherMatchmakingRegion
+field PlayerState.KeepPlayingTogetherVotingStatus
+field PlayerState.KickedFromSessionReason
+field PlayerState.KillScore
+field PlayerState.Level
+field PlayerState.LocalSpecialActorData
+field PlayerState.MapIndicatorPos
+field PlayerState.Owner
+field PlayerState.Parts
+field PlayerState.PartyOwnerUniqueId
+field PlayerState.Ping
+field PlayerState.Place
+field PlayerState.PlaceholderSelectionRandomHash
+field PlayerState.Platform
+field PlayerState.PlatformUniqueNetId
+field PlayerState.PlayerID
+field PlayerState.PlayerId
+field PlayerState.PlayerNameCustomOverride
+field PlayerState.PlayerNamePrivate
+field PlayerState.PlayerRole
+field PlayerState.PlayerTeam
+field PlayerState.PlayerTeamPrivate
+field PlayerState.RebootCounter
+field PlayerState.RemoteRole
+field PlayerState.ReplicatedTeamMemberState
+field PlayerState.RequestedSoftCharacterParts
+field PlayerState.RequiredVariantPartFlags
+field PlayerState.ResurrectionExpirationLength
+field PlayerState.ResurrectionExpirationTime
+field PlayerState.Role
+field PlayerState.SeasonLevelUIDisplay
+field PlayerState.ServerTimeForRespawn
+field PlayerState.ShouldPartsMaintainState
+field PlayerState.SimulatedAttributes
+field PlayerState.SoftParts
+field PlayerState.SquadID
+field PlayerState.SquadId
+field PlayerState.SquadListUpdateValue
+field PlayerState.StartTime
+field PlayerState.StormSurgeEffectCount
+field PlayerState.StreamerModeName
+field PlayerState.TeamAverageDamage
+field PlayerState.TeamIndex 7 bits
+field PlayerState.TeamIndex 8 bits
+field PlayerState.TeamKillScore
+field PlayerState.TeamScore
+field PlayerState.TeamScorePlacement
+field PlayerState.UniqueID
+field PlayerState.UniqueId
+field PlayerState.VariantRequiredCharacterParts
+field PlayerState.VictimTags
+field PlayerState.WasPartReplicatedFlags
+field PlayerState.WasReplicatedFlags
+field PlayerState.WorldLocation
+field PlayerState.WorldPlayerId
+field PlayerState.bActiveBeingRebooted
+field PlayerState.bDBNO
+field PlayerState.bHasEverSkydivedFromBus
+field PlayerState.bHasEverSkydivedFromBusAndLanded
+field PlayerState.bHasFinishedLoading
+field PlayerState.bHasStartedPlaying
+field PlayerState.bHidden
+field PlayerState.bHidingOtherPlayersNames
+field PlayerState.bHoldsRebootVanLock
+field PlayerState.bInAircraft
+field PlayerState.bInitialized
+field PlayerState.bIsABot
+field PlayerState.bIsAnAthenaGameParticipant
+field PlayerState.bIsDisconnected
+field PlayerState.bIsGameSessionOwner
+field PlayerState.bIsSimulatingDamage
+field PlayerState.bIsSpectator
+field PlayerState.bOnlySpectator
+field PlayerState.bOvershieldBarVisible
+field PlayerState.bPreserveSquad
+field PlayerState.bRepFlag1
+field PlayerState.bRespawningFromRespawnData
+field PlayerState.bResurrectingNow
+field PlayerState.bResurrectionChipAvailable
+field PlayerState.bShowingSeasonLevel
+field PlayerState.bThankedBusDriver
+field PlayerState.bUsingAnonymousMode
+field PlayerState.bUsingStreamerMode
+field SafeZone.CurrentPhase
+field SafeZone.Damage
+field SafeZone.LastCenter
+field SafeZone.LastRadius
+field SafeZone.MegaStormDelayTimeBeforeDestruction
+field SafeZone.NextCenter
+field SafeZone.NextNextCenter
+field SafeZone.NextNextRadius
+field SafeZone.NextRadius
+field SafeZone.PhaseCount
+field SafeZone.PreviousCenter
+field SafeZone.PreviousRadius
+field SafeZone.Radius
+field SafeZone.RemoteRole
+field SafeZone.Role
+field SafeZone.SafeZoneFinishShrinkTime
+field SafeZone.SafeZoneStartShrinkTime
+field SafeZone.TimeRemainingWhenPhasePaused
+field SafeZone.bPausedForPreview
+header flag 0
+header flag 1
+header flag 3
+header flag 5
+header flag 6
+header flag 7
+version engine 05
+version engine 06
+version engine 07
+version engine 11
+version engine 13
+version engine 14
+version engine 15
+version engine 16
+version engine 17
+version engine 18
+version engine 20
+version engine 22
+version engine 27
+version engine 36
+version engine 44
+version engine 45
+version file 03
+version file 05
+version file 06
+version file 07
+version network 11
+version network 13
+version network 14
+version network 15
+version network 16
+version network 17
+version network 18
+version network 19
