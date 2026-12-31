@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="CSP">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite replay viewer – fortnite-replay</title>
+<meta name="description" content="Open a Fortnite .replay file in your browser and see players, the kill feed and a map with a timeline. The file stays on your device.">
+<meta property="og:title" content="Fortnite replay viewer">
+<meta property="og:description" content="Players, kill feed and a map with a timeline, from any .replay file. The file stays on your device.">
+<meta property="og:image" content="https://raw.githubusercontent.com/linustg/fortnite-replay-rs/main/.github/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M11 8l14 8-14 8z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>STYLE</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://github.com/linustg/fortnite-replay-rs">fortnite-replay</a>
+  <button id="another" type="button" hidden>Open another</button>
+  <a href="https://github.com/linustg/fortnite-replay-rs">GitHub</a>
+</header>
+
+<main>
+  <section id="start">
+    <h1>See what is in a Fortnite replay</h1>
+    <p class="lead">Players, the kill feed and a map with a timeline.</p>
+    <div id="drop">
+      <p class="drop-text">Drop a <code>.replay</code> file here</p>
+      <div class="buttons">
+        <button id="choose" class="primary" type="button">Choose a file</button>
+        <button id="example" type="button">Try an example</button>
+      </div>
+      <input id="file" type="file" accept=".replay" hidden>
+      <p class="hint">On Windows, they are in <code>%LOCALAPPDATA%\FortniteGame\Saved\Demos</code></p>
+    </div>
+    <p class="private"><strong>The file stays on your device.</strong> This page reads it in your browser and sends nothing anywhere.</p>
+  </section>
+
+  <section id="loading" hidden>
+    <h1 id="loading-title">Reading the replay…</h1>
+    <div class="bar"><i></i></div>
+    <p id="loading-text" class="lead"></p>
+    <button id="cancel" type="button">Cancel</button>
+  </section>
+
+  <p id="message" role="alert" hidden></p>
+
+  <section id="match" aria-label="Match" hidden>
+    <h1 class="sr" id="match-title" tabindex="-1">The match</h1>
+    <dl id="summary"></dl>
+    <p id="note" class="note" hidden></p>
+    <div class="columns" id="columns">
+      <div class="map">
+        <div class="stage">
+          <canvas id="map" tabindex="0" role="img" aria-label="Map with the positions of all players. Arrow keys move it, plus and minus zoom."></canvas>
+          <div class="zoom">
+            <button type="button" data-map="in" aria-label="Zoom in">+</button>
+            <button type="button" data-map="out" aria-label="Zoom out">−</button>
+            <button type="button" data-map="reset" aria-label="Show the whole match">⤢</button>
+            <button type="button" data-map="turn" aria-label="Rotate the map">⟳</button>
+          </div>
+          <div class="scale" aria-hidden="true"><i id="scale-bar"></i><span id="scale-text"></span></div>
+        </div>
+        <div class="player">
+          <button id="play" class="primary" type="button">Play</button>
+          <output id="clock">0:00</output>
+          <input id="time" type="range" min="0" value="0" step="0.1" aria-label="Time in the recording">
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="10" selected>10×</option><option value="30">30×</option></select></label>
+        </div>
+        <div id="selection" class="selection" aria-live="polite"></div>
+        <p class="hint">Faded dots are players without a recent position: a replay has few or none for players far from the one who recorded it.
+          <span class="storm-hint">The dashed circle is the next safe zone.</span></p>
+      </div>
+      <div class="lists">
+        <div role="tablist" aria-label="Lists">
+          <button type="button" role="tab" id="tab-players" aria-controls="players" aria-selected="true">Players</button>
+          <button type="button" role="tab" id="tab-feed" aria-controls="feed" aria-selected="false" tabindex="-1">Kill feed</button>
+        </div>
+        <div id="players" role="tabpanel" aria-labelledby="tab-players">
+          <input id="search" type="search" placeholder="Search players" aria-label="Search players">
+          <div class="scroll"><table>
+            <thead><tr>
+              <th data-sort="placement"><button type="button">Place</button></th>
+              <th data-sort="name"><button type="button">Name</button></th>
+              <th data-sort="team"><button type="button">Team</button></th>
+              <th data-sort="kills"><button type="button">Kills</button></th>
+              <th data-sort="platform"><button type="button">Platform</button></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table><p id="no-rows" class="hint" hidden>No player with this name.</p></div>
+        </div>
+        <div id="feed" role="tabpanel" aria-labelledby="tab-feed" hidden>
+          <div class="scroll"><ol id="entries"></ol><p id="no-entries" class="hint" hidden>No entries.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Do this in your own code</h2>
+    <p>This page uses the library <strong>fortnite-replay</strong>. It is free and open source, and also reads inventories, damage, weapons and everything else in a replay.</p>
+    <div class="cards">
+      <div class="card rust"><h3>Rust</h3><code>cargo add fortnite-replay</code></div>
+      <div class="card python"><h3>Python</h3><code>pip install fortnite-replay</code></div>
+      <div class="card javascript"><h3>JavaScript</h3><code>npm install fortnite-replay</code></div>
+    </div>
+    <p><a href="https://github.com/linustg/fortnite-replay-rs#quick-start">Examples and documentation</a></p>
+  </section>
+</main>
+
+<footer>MIT License. Not affiliated with or endorsed by Epic Games. Fortnite is a trademark of Epic Games, Inc.</footer>
+<script>SCRIPT</script>
+</body>
+</html>
