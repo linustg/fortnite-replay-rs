@@ -1,0 +1,37 @@
+name: A replay does not work
+description: It cannot be read, or the results are wrong or incomplete
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** A replay contains the names and account ids of all players in the match. Please do not attach one, and remove names and ids from the output that you post.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options: [Rust, Python, JavaScript]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version and operating system
+      placeholder: 0.1.0, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game version of the replay
+      description: The `branch` in the header, if it can be read. Otherwise the date of the match.
+      placeholder: ++Fortnite+Release-43.11
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+      description: With the error message, or with `stats` and `unreadable` of the match data.
+    validations:
+      required: true
