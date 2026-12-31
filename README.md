@@ -12,11 +12,19 @@ for player in &data.players {
 }
 ```
 
-Try it on a replay (on Windows they are in `%LOCALAPPDATA%\FortniteGame\Saved\Demos`):
+Try it on a replay, in a copy of this repository (on Windows they are in `%LOCALAPPDATA%\FortniteGame\Saved\Demos`):
 
 ```bash
 cargo run --release --example summary -- match.replay
 ```
+
+## Install
+
+```bash
+cargo add fortnite-replay
+```
+
+There are also packages for [Python](bindings/python/README.md) (`pip install fortnite-replay`) and [JavaScript](bindings/js/README.md) (`npm install fortnite-replay`).
 
 ## What you get
 

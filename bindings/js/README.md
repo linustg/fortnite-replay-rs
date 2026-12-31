@@ -23,25 +23,11 @@ const replay = await Replay.parse(await input.files[0].arrayBuffer());
 
 ## Install
 
-Not on npm yet. Building it needs Node.js 20.16 or newer and [Rust](https://rustup.rs) with the WebAssembly target:
-
 ```bash
-rustup target add wasm32-unknown-unknown
+npm install fortnite-replay
 ```
 
-Then build it in this folder. The first time also compiles the `wasm-bindgen` tool into `.tools`.
-
-```bash
-npm run build
-```
-
-After that, install it in your project:
-
-```bash
-npm install /path/to/fortnite-replay-rs/bindings/js
-```
-
-The package is an ES module. Bundlers have to support `new URL("file.wasm", import.meta.url)`. Without one, serve the folder over HTTP and import `index.js`.
+In Node.js, it needs version 20.16 or newer. The package is an ES module. Bundlers have to support `new URL("file.wasm", import.meta.url)`. Without one, serve the folder over HTTP and import `index.js`.
 
 ## Usage
 
@@ -128,7 +114,10 @@ Files that cannot be read throw a `ReplayError`. Damage inside of the network st
 
 They compare the results with those of the Rust library, for the replays in `tests/replays` and for damaged copies of them. Download those replays first, with `python3 tests/replays/download.py` in the main folder.
 
+Building the package needs [Rust](https://rustup.rs) with the WebAssembly target. The first build also compiles the `wasm-bindgen` tool into `.tools`. In this folder:
+
 ```bash
+rustup target add wasm32-unknown-unknown
 npm install
 npm run build
 npm test

@@ -15,11 +15,11 @@ for player in data.players:
 
 ## Install
 
-Not on PyPI yet. Building it needs Python 3.10 or newer and [Rust](https://rustup.rs). From this folder, in a virtual environment:
-
 ```bash
-pip install .
+pip install fortnite-replay
 ```
+
+It needs Python 3.10 or newer. On Linux and macOS (x86-64 and ARM) and on 64-bit Windows, nothing has to be compiled. Elsewhere, pip builds it, which needs [Rust](https://rustup.rs).
 
 ## Usage
 
@@ -92,6 +92,8 @@ Other Python threads can run while a replay is parsed.
 ## Tests
 
 They compare the results with those of the Rust library, for the replays in `tests/replays` and for damaged copies of them. Download those replays first, with `python3 tests/replays/download.py` in the main folder.
+
+Building the package needs [Rust](https://rustup.rs). In this folder:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
