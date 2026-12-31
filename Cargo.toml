@@ -1,6 +1,6 @@
 [package]
 name = "fortnite-replay"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Fast parser for Fortnite .replay files: players, kills, positions, damage, storm, inventories and more"

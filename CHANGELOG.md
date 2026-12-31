@@ -2,9 +2,10 @@
 
 The Rust, Python and JavaScript packages always have the same version.
 
-## Unreleased
+## 0.1.1 (2026-12-31)
 
-- The READMEs show how to use the library in Rust, Python and JavaScript.
+- The pages on PyPI and npm show how to install the packages.
+- The READMEs show how to use the library in Rust, Python and JavaScript, and link to a [demo](https://linustg.github.io/fortnite-replay-rs/).
 - The packages have better descriptions and keywords.
 
 No changes to the library itself.
