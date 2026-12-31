@@ -183,7 +183,7 @@ jobs:
 
   # From here on only for tags. The environment "release" waits for an approval. Nothing needs a
   # stored token: the registries trust this file in this repository.
-  # The first release on crates.io and npm has to be made by hand, so an existing version is fine.
+  # A version that is on crates.io or npm already is skipped.
 
   publish-crate:
     needs: [version, test, crate, wheels, sdist, npm]
@@ -205,7 +205,7 @@ jobs:
           status=$(curl -s -o index -w '%{http_code}' https://index.crates.io/fo/rt/fortnite-replay)
           case "$status" in
             200) if grep -q "\"vers\":\"$VERSION\"" index; then found=true; else found=false; fi ;;
-            404) echo "::error::Publish the first version by hand, see RELEASING.md"; exit 1 ;;
+            404) echo "::error::The crate is not on crates.io"; exit 1 ;;
             *) echo "::error::crates.io answered $status"; exit 1 ;;
           esac
           if $found; then echo "::notice::$VERSION is on crates.io already"; fi
