@@ -3,13 +3,13 @@ name = "fortnite-replay"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Parser for Fortnite .replay files: header, events, and the replicated network stream"
+description = "Fast parser for Fortnite .replay files: players, kills, positions, damage, storm, inventories and more"
 license = "MIT"
 repository = "https://github.com/linustg/fortnite-replay-rs"
 readme = "README.md"
-keywords = ["fortnite", "replay", "parser", "unreal"]
+keywords = ["fortnite", "replay", "parser", "unreal-engine", "esports"]
 categories = ["parser-implementations", "game-development"]
-exclude = ["/tests", "/.github", "/RELEASING.md"]
+exclude = ["/tests", "/.github", "/RELEASING.md", "/CONTRIBUTING.md"]
 
 [dependencies]
 aes = "0.9.2"

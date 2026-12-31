@@ -1,8 +1,8 @@
 {
   "name": "fortnite-replay",
   "version": "0.1.0",
-  "description": "Parser for Fortnite .replay files, for Node.js and browsers",
-  "keywords": ["fortnite", "replay", "parser", "unreal", "wasm"],
+  "description": "Fast parser for Fortnite .replay files: players, kills, positions, damage, storm, inventories and more. For Node.js and browsers, with TypeScript types",
+  "keywords": ["fortnite", "fortnite-replay", "replay", "parser", "unreal-engine", "esports", "analytics", "typescript", "wasm", "webassembly"],
   "author": "Linus",
   "license": "MIT",
   "repository": {
