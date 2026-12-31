@@ -2,6 +2,8 @@
 
 Reads Fortnite `.replay` files: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. A wrapper for the Rust library [fortnite-replay](https://github.com/linustg/fortnite-replay-rs/blob/main/README.md), which also lists the supported versions and limitations.
 
+[Try it in your browser](https://linustg.github.io/fortnite-replay-rs/), without installing anything.
+
 ```python
 from fortnite_replay import Replay
 

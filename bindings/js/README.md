@@ -2,6 +2,8 @@
 
 Reads Fortnite `.replay` files in Node.js and browsers: match info, events, players, positions, kill feed, damage and storm, and every recorded update of the game, such as inventories. Comes with TypeScript definitions. A WebAssembly wrapper for the Rust library [fortnite-replay](https://github.com/linustg/fortnite-replay-rs/blob/main/README.md), which also lists the supported versions and limitations.
 
+[See it in action](https://linustg.github.io/fortnite-replay-rs/): this page reads replays in the browser with this package.
+
 ```js
 import { readFile } from "node:fs/promises";
 import { Replay } from "fortnite-replay";

@@ -9,6 +9,8 @@
 
 Read Fortnite `.replay` files in **Rust**, **Python** and **JavaScript**: players, kills, placements, positions, damage, storm, inventories, and everything else that the game recorded.
 
+**[Try it in your browser](https://linustg.github.io/fortnite-replay-rs/)** with one of your replays or an example. The file stays on your device.
+
 - [Quick start](#quick-start)
 - [What you get](#what-you-get)
 - [Why use it](#why-use-it)
