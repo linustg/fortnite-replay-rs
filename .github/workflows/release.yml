@@ -31,7 +31,12 @@ jobs:
         name: The tag and all packages have the same version
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then expected="$GITHUB_REF_NAME"; else expected=""; fi
-          echo "version=$(python3 .github/check_versions.py $expected)" >> "$GITHUB_OUTPUT"
+          version=$(python3 .github/check_versions.py $expected)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The changelog has this version
+        run: python3 .github/release_notes.py "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
 
   test:
     needs: version
@@ -264,3 +269,25 @@ jobs:
             404) npm publish ./dist/*.tgz ;;
             *) echo "::error::npm answered $status"; exit 1 ;;
           esac
+
+  github-release:
+    needs: [version, publish-crate, publish-python, publish-npm]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::notice::The release exists already"
+          else
+            python3 .github/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
