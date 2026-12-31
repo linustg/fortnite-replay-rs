@@ -25,7 +25,7 @@ Repository = "https://github.com/linustg/fortnite-replay-rs"
 Issues = "https://github.com/linustg/fortnite-replay-rs/issues"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pyright>=1.1.390"]
+test = ["pytest>=8", "pyright>=1.1.390", "typing-extensions>=4.2"]
 
 [tool.maturin]
 python-source = "python"

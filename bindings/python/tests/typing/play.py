@@ -1,7 +1,5 @@
 """Only checked by Pyright. An ignore comment that is not needed is an error, so the mistakes must be found."""
 
-from typing import assert_never, assert_type
-
 from fortnite_replay import (
     DamageCue,
     Inventory,
@@ -15,6 +13,7 @@ from fortnite_replay import (
     Vector,
     classes,
 )
+from typing_extensions import assert_never, assert_type
 
 replay = Replay.open("match.replay")
 
