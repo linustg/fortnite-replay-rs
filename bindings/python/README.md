@@ -109,3 +109,7 @@ The types of `play` are generated from [schema.toml](https://github.com/linustg/
 ```bash
 cargo run --manifest-path bindings/generate/Cargo.toml
 ```
+
+## License
+
+MIT. This project is not affiliated with or endorsed by Epic Games.
