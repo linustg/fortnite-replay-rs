@@ -47,6 +47,7 @@ body.over #drop, body.over .stage { border-color: var(--accent); outline: 3px so
 #summary dd { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .note { padding: 10px 14px; background: var(--panel); border-left: 5px solid var(--team); border-radius: 6px; }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: 24px; }
+.about-map { margin-bottom: 10px; padding: 8px 14px; font-size: 15px; background: var(--panel); border-left: 5px solid var(--accent); border-radius: 6px; }
 .stage { position: relative; height: min(66vh, 760px); min-height: 340px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--map); }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:focus-visible { outline-offset: -4px; }

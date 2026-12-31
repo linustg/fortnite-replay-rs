@@ -52,6 +52,7 @@
     <p id="note" class="note" hidden></p>
     <div class="columns" id="columns">
       <div class="map">
+        <p class="about-map"><strong>The island is left out on purpose</strong>, because its picture belongs to Epic Games. The routes, eliminations and storm are real data, read from the replay.</p>
         <div class="stage">
           <canvas id="map" tabindex="0" role="img" aria-label="Map with the positions of all players. Arrow keys move it, plus and minus zoom."></canvas>
           <div class="zoom">
@@ -70,7 +71,7 @@
         </div>
         <div id="selection" class="selection" aria-live="polite"></div>
         <p class="hint">Faded dots are players without a recent position: a replay has few or none for players far from the one who recorded it.
-          <span class="storm-hint">The dashed circle is the next safe zone.</span></p>
+          The dashed circle is the next safe zone. While the storm moves there, its size is recorded, but its center is calculated.</p>
       </div>
       <div class="lists">
         <div role="tablist" aria-label="Lists">
